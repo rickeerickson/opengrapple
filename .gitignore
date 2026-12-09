@@ -1,0 +1,17 @@
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+*.swo
+*~
+.env
+.env.local
+.idea/
+.vscode/
+*.bak
+
+# Go
+/bin/
+*.exe
+/grapple
+coverage.out
