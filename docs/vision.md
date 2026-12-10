@@ -6,134 +6,197 @@
 
 ## Summary
 
-People who run more than one AI agent today juggle a separate tool for each harness. Claude Code runs in one terminal, Codex in another, an open-weight model in a third. Each one has its own permission model, its own logs, and its own idea of when work is done. None of them knows what the others are doing, and none of them can be started, watched, or stopped safely from a phone.
+A developer who uses both Claude Code and Codex runs each one with its own approvals, logs, usage limits, and sandbox settings. Each vendor now covers its own harness well, including control from a phone (see [What vendors ship today](#what-vendors-ship-today)). For local runs on the person's own subscriptions, no tool gives one record and one set of controls across both harnesses, with the boundary enforced outside either one.
 
-Grapple is a control plane for agents. A person gives it a goal. Grapple runs agents from any harness as nodes in a graph, scopes each node's lifetime, budget, and capabilities, and lets agents grow the graph of tasks and knowledge without exceeding the scope they were given. People steer from a mobile app or the `grapple` CLI.
+Grapple is a planned control plane for agents. It runs agents from any harness inside a boundary it doesn't share with them, records what each one did, and reaches the person wherever they are. If the first user needs several agents working together, Grapple runs them as nodes in a graph, scopes each node's lifetime, budget, and capabilities, and lets agents grow the graph without exceeding the scope they were given.
+
+The proof of concept first tests whether that gap costs its first user enough work to justify the graph engine. [plan.md](plan.md#phase-1-decision-criteria) fixes the criteria for continuing, pivoting, or stopping.
 
 ## Problem
 
-- Developers who run several agents in parallel lose track of what each agent is doing, what it costs, and what it touched.
-- Each harness enforces permissions differently and inside its own process. A prompt injection that subverts the harness also subverts the permissions.
-- Agents that split work into subagents do it inside one harness on one machine. Fan-out has no shared budget, so a runaway decomposition spends money before anyone notices.
-- Agent work outlives a laptop session. Today people either sit at the terminal to approve tool calls or grant broad permissions up front so the agent never blocks.
-- Teams that want to offer agents to many users build sandboxing, credential handling, and audit from scratch.
+These are hypotheses about the first user. Phase 1 of the plan measures them.
+
+- Work that crosses vendors is stitched together by hand inside a boundary. On the host, the Codex plugin runs a Codex review from inside a Claude Code session. Inside Workcell, which blocks plugins, the same handoff takes separate sessions with no shared record.
+- Each vendor's phone control covers only its own harness. Status and stops for the other harness need a different app or the desk.
+- Each harness has its own sandbox and permission settings, configured per vendor. [Workcell](https://github.com/omkhar/workcell) puts both harnesses inside one boundary, but nothing ties that boundary to a task and its record.
+- Usage limits apply per account and are shared by every tool on it. Whether limit hits cost the first user work is an open question, so budgets wait for Phase 1 data.
+- Teams that want to offer agents to many people build sandboxing, credential handling, and audit from scratch. This comes after the proof of concept.
+
+## What vendors ship today
+
+Checked on 2026-12-09. Vendor features change quickly, so each decision record checks them again.
+
+| Product | What it covers | Source |
+| --- | --- | --- |
+| Claude Code Remote Control | Server mode accepts sessions started from the Claude app on a phone. `--spawn worktree` gives each session its own git worktree. Permission prompts reach the phone as push notifications once that setting is on. It needs a claude.ai login and doesn't support API keys. | [Remote Control](https://code.claude.com/docs/en/remote-control) |
+| Claude Code auto mode | Decides routine permission prompts without asking the person. | [Permission modes](https://code.claude.com/docs/en/permission-modes) |
+| `claude -p --max-budget-usd` | Caps the spend of a headless run, subagents included. It works in print mode only, and the cap is a client-side estimate that can overshoot. | [CLI reference](https://code.claude.com/docs/en/cli-reference) |
+| Codex remote connections | A phone can start and approve Codex work when the ChatGPT desktop app is the host. The CLI's `remote-control` command is experimental. | [Remote connections](https://learn.chatgpt.com/docs/remote-connections), [CLI commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli) |
+| Codex plugin for Claude Code | Adds Codex reviews and tasks to Claude Code. | [openai/codex-plugin-cc](https://github.com/openai/codex-plugin-cc) |
+| GitHub Agent HQ | Runs Claude and Codex agents from GitHub, including GitHub Mobile. It bills through GitHub Copilot usage, not the person's Claude or ChatGPT subscriptions. | [GitHub docs](https://docs.github.com/en/copilot/concepts/agents/about-third-party-coding-agents) |
+| Workcell | Runs Codex, Claude Code, Copilot CLI, and Gemini in a hardened container inside a Colima VM on Apple Silicon macOS, with fail-closed `host:port` egress through a per-session proxy. It brokers API keys in proxy sessions so they never enter the container, and keeps OAuth logins inside the container. Agents run with their prompts off by default, and a prompt mode exists. It blocks plugins, hooks, settings files, and permission-prompt tools, and admits MCP configuration only through a reviewed input. | [Workcell](https://github.com/omkhar/workcell) |
 
 ## Users
 
 | Persona | Need |
 | --- | --- |
-| Solo developer (first user) | Run coding agents across harnesses on their own repos. Start work and approve escalations from a phone. See cost and provenance per agent. |
-| Team or platform lead | Offer agents to a team with tenancy, policy, approvals, and audit. |
-| Harness author | Run their harness under Grapple through a small adapter contract. |
+| Solo developer (first user) | Run Claude Code and Codex on their own repos inside one boundary, check on and stop runs from a phone, and see what each run did. |
+| Team or platform lead (later) | Offer agents to a team with tenancy, policy, approvals, and audit. |
+| Harness author (later) | Run their harness under Grapple through a small adapter contract. |
 
 ## Principles
 
-1. **Grow freely, never escalate.** Agents add tasks and knowledge without asking. Every parent-to-child edge narrows scope. A child's capabilities are a subset of its parent's, its budget comes out of the parent's remainder, and its lifetime ends no later than the parent's. Gaining scope takes an explicit approval.
-2. **Enforce outside the harness.** The sandbox, egress proxy, and credential broker form the boundary. Harness-native permissions add defense in depth but are never the boundary.
-3. **Harness-agnostic by contract.** Any harness that runs in a sandbox and speaks MCP can be a node. Harnesses that expose more get more control, described by adapter tiers.
-4. **The graph is the record.** Every spawn, grant, denial, tool call, fact, and artifact is a node or an edge with provenance. Monitoring, audit, cost, and replay all read the same graph.
-5. **The phone steers; runners execute.** The mobile app is where people decide (approve, answer, redirect, stop) and watch. Agents never run on the phone.
-6. **Durable by default.** A goal survives client disconnects and runner restarts. Nobody keeps a laptop open for an agent.
-7. **Runners go where the data is.** The control plane is hosted and multi-tenant. Execution happens on hosted runners or on self-hosted runners next to private code and local GPUs.
+1. **Measure before building.** Work past the Phase 1 baseline, and past the proof of concept, starts only on a recorded decision that applies criteria fixed in advance.
+2. **Enforce outside the harness.** The sandbox and its egress controls form the boundary. What a harness reports about itself, e.g. usage, tool calls, and transcripts, is untrusted input to Grapple. Harness-native permissions add defense in depth but are never the boundary.
+3. **Grow freely, never escalate.** When Grapple runs a graph, agents add tasks without asking, and every parent-to-child edge narrows scope. A child's capabilities are a subset of its parent's, its usage counts against the goal, and its lifetime ends no later than its parent's. Gaining scope takes an explicit approval.
+4. **The event log is the record.** Every launch, spawn, grant, denial, and reported tool call is an event with provenance. Status views, the task graph, and audit all read the log.
+5. **The phone steers; agents run elsewhere.** The phone is where people decide and watch. High-risk decisions need a presence check the phone channel can't give yet, so they happen at the host.
+6. **Harness-agnostic by capability.** Any harness that runs in the sandbox can run under Grapple. Adapters declare optional capabilities, and Grapple uses only what an adapter declares.
 
 ## Core concepts
 
 | Concept | Meaning |
 | --- | --- |
-| Tenant | Isolation boundary for people, policy, credentials, and billing. |
-| Workspace | A project inside a tenant. Owns one knowledge graph and many task graphs. |
-| Goal | A request from a person. Roots one task graph. |
-| Task graph | The control graph. Nodes are tasks; edges are `spawned`, `depends-on`, and `blocks`. |
+| Run | One harness session in one sandbox, started by `grapple run`. Phase 1 runs stand alone. From Phase 2, a run is a node. |
+| Goal | From Phase 2, a request from a person that roots one task graph. |
+| Task graph | From Phase 2. Nodes are tasks and edges are `spawned`. Grapple builds the graph from the event log. |
 | Node | One task bound to one agent run on one harness, with a scope. |
-| Scope | The capabilities, budget, and lifetime attached to a node. |
-| Capability | A named permission that can only be narrowed when passed on, e.g. read a repo, push to a branch, call a tool, reach a host, read a knowledge namespace. |
-| Budget | Limits on turns, tokens, and tool calls, plus cost when a runtime reports a price. Wall-clock limits are deadlines, not budgets. |
-| Gate | A node that blocks on a decision: a capability request, a question, or a review. A person or a policy resolves it. |
-| Knowledge graph | Facts, artifacts, and decisions. Persists across goals within a workspace. |
-| Provenance edge | Links a knowledge item to the node that produced or read it. |
-| Taint | A label on knowledge from untrusted sources. Spreads along read edges. |
-| Runtime interface | The contract every way of running an agent implements. It starts a node with a scope and an account, streams events, stops, reports usage per turn, and resumes a session. |
+| Scope | The mounts, egress hosts, staged inputs, capabilities, budget caps, and lifetime attached to a run or node. |
+| Default scope | The scope every run starts with, made of its clone, its harness login, and Workcell's provider endpoints for that harness. From Phase 2 it adds Grapple's MCP endpoint. |
+| Capability | A named permission that can only be narrowed when passed on, e.g. read a repo, call a tool, or reach a host. |
+| Gate | From Phase 2, a pending decision recorded on a node, e.g. a capability request. A person resolves it. |
+| High-risk grant | Secrets, new egress hosts, push or publish rights, and anything else SR-1 marks. Only the host CLI approves one, with a presence check, until a passkey page or a phone client with passkey step-up exists. |
+| Gate channel | Where gates and run notices reach a person and their decisions and commands come back, either the host CLI or Signal. |
+| Budget | From Phase 2, and only if Phase 1 shows the need. Per-goal counters of turns, tokens, and tool calls, with a cap per node. Wall-clock limits are deadlines, not budgets. |
+| Runtime interface | The contract every way of running an agent implements. It starts a run with a scope and an account, streams events, and stops. Per-turn usage, session resume, and a per-tool-call decision hook are optional. |
 | Adapter | An implementation of the runtime interface. A CLI adapter wraps a harness CLI such as `claude` or `codex`. A direct-API adapter calls a provider's API. |
-| Account | The model-provider login or API key an adapter runs under. Every node that uses it shares its usage limits. |
-| Gate channel | Where a gate reaches a person and the decision comes back, e.g. the CLI, a Telegram bot, or the mobile client. |
-| Runner | A host that executes nodes in sandboxes. Hosted or self-hosted. |
+| Account | The model-provider login or API key an adapter runs under. Every run that uses it shares its usage limits. |
+| Tenant and workspace | Later. Isolation boundaries for people, policy, credentials, and billing. |
+| Knowledge graph | Later, and only if a phase shows the need. Facts and artifacts with provenance that persist across goals. |
+| Runner | Later. A host other than the person's Mac that executes nodes. |
 
 ## How it works
 
-One goal, end to end:
+### Phase 1: one run at a time
 
-1. A person runs `grapple run "Add retry logic to the payments client and update its docs"`, or starts the same goal from the mobile client. Grapple creates a root node with the scope the person set, e.g. write access to one branch, egress to the Anthropic and OpenAI APIs and a local Ollama endpoint, and a budget.
-2. The root node starts Claude Code in a sandbox. Claude Code sees Grapple as an MCP server.
-3. Claude Code splits the work. It spawns a Codex node to write tests and a second Codex node, running a local open-weight model, to draft docs. Each child gets a narrower scope and a slice of the remaining budget. Claude Code then ends its turn, and Grapple resumes its session when the children finish.
-4. The docs node needs to read a second repo. It calls `request_capability` and ends its turn. The person gets the request in Telegram or as a push notification, reviews it, and approves read-only access for that node alone. Grapple resumes the docs node with the decision.
-5. Each node writes facts and artifacts to the knowledge graph as it works. The root node reads them, merges the work, and reports a result.
-6. The task graph now shows which node did what, what it cost, what it touched, and where each fact came from.
+1. The person runs `grapple run --agent claude --repo ~/src/payments "Add retry logic to the payments client"`.
+2. Grapple clones the repo to a new branch and starts Claude Code in its own Workcell sandbox. The sandbox holds only the clone and the Claude login. Its egress allows only Workcell's Anthropic endpoints.
+3. Claude Code works inside that boundary, native subagents included. If the person started the run in Workcell's prompt mode and Remote Control works inside Workcell, permission prompts reach the phone through the Claude app. Otherwise Claude Code runs with its prompts off, and Workcell's boundary is the only check.
+4. Signal tells the person when the run starts, ends, fails, or hits a usage limit. A quote-reply with the code from the start message stops it.
+5. When the run ends, `grapple import` fetches its branch into a repo the host owns, from a git bundle made inside the sandbox. It lists changed files that run code or steer agents, and the person reviews them.
+6. The person runs `grapple run --agent codex --repo ~/src/payments --branch <imported-branch> "Review this branch"`. Codex runs in a second sandbox, on a clone of the host-owned repo, with only the Codex login.
+7. After importing the review, the person pushes from the host. `grapple logs` shows both runs with their launch scope, Signal commands, Workcell's egress denies, and the usage each harness reported, marked as harness-reported.
+
+The person chains runs by hand in Phase 1. The baseline log records each time they wanted Grapple to do it for them.
+
+### Phase 2, if Phase 1 says continue
+
+This example is illustrative. The Phase 1 log decides which flows Phase 2 builds.
+
+1. `grapple run` creates a root node. Claude Code in that node reaches Grapple's MCP server through a configuration staged by Workcell.
+2. Claude Code spawns a Codex node to review its branch, with a narrower scope, and calls `wait`. Grapple ends the turn, stops the sandbox, and resumes the session in a new sandbox when the review finishes.
+3. The Codex node asks to read a second repo the person owns. That's a low-risk grant, so the gate goes to Signal. A request for a secret or a new egress host would wait for the host CLI and Touch ID instead.
+4. `grapple status` shows the tree, built from the event log, with each node's state, scope, and reported usage.
 
 ## Node lifecycle
 
-A node moves through `pending`, `running`, and `waiting` (on a gate or a dependency), and can be `suspended` to a checkpoint. It ends in `completed`, `failed`, `expired` (lifetime or budget ran out), or `killed`. When a node ends, its running descendants stop unless a policy hands them to a new parent.
+From Phase 2, a node moves through `pending`, `running`, and `waiting` (on gates, children, or an account's usage limit). It ends in `completed`, `failed`, `expired` (lifetime or budget ran out), or `killed`. A node whose harness process stops without a recorded turn end becomes `interrupted`, and only a person retries or kills it. When a node ends for any reason, Grapple stops every descendant that hasn't ended. A waiting node holds no sandbox and no account slot.
 
 ## Safety model
 
-- **Capability narrowing.** Grapple rejects any spawn that asks for more than the parent holds.
-- **Budget conservation.** A child's budget is reserved from the parent's. Fan-out can't spend more than the root was given.
-- **Lethal trifecta as a graph rule.** Simon Willison's [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) is access to private data, exposure to untrusted content, and a way to send data out. Grapple blocks any single node from holding all three by default.
-- **Taint tracking.** Knowledge from untrusted sources carries a taint label. A node that reads tainted knowledge counts as exposed to untrusted content for the trifecta rule.
-- **Credentials stay outside.** A credential broker issues short-lived, node-scoped credentials. Where a provider allows it, the egress proxy adds credentials to outbound requests so the key never enters the sandbox. [Warden](https://github.com/rickeerickson/warden), an access broker that is still in design, is the intended broker. It needs changes to meet Grapple's requirements. The broker comes after the proof of concept. Until then, each sandbox gets its CLI's own login, and Grapple records that exposure on the node.
-- **Sandbox per node.** Each node runs in its own VM or container with only the mounts and egress its scope allows. [Workcell](https://github.com/omkhar/workcell) is a candidate backend.
-- **Fail closed.** If the proxy, broker, or policy engine is unavailable, nodes block or stop. They never run unchecked.
+### Enforced outside the harness
 
-## Harness adapter tiers
+- **Sandbox per run.** Workcell strict mode runs each harness as a non-root user in a hardened container. Grapple's runs share one Colima VM and one Colima profile that only Grapple uses. Each container mounts only the run's clone and its staged inputs, and the container is read-only to package managers. A launch replaces the allowlist for every container in the profile, so Phase 1 runs one sandbox at a time. If Workcell allows it, Workcell and the profile run under the gate service's macOS user, so the person's own processes can't change a live run.
+- **Egress.** Workcell's firewall drops all egress except allowlisted `host:port` entries, routes egress through a per-session proxy, and resolves DNS through that proxy. Grapple checks Workcell's planned settings before launch and its launch summary as the run starts, and stops the run on any mismatch with the run's scope.
+- **Work import.** Work leaves the sandbox only as a git bundle made inside it. The host fetches the bundle into a repo it owns, with object checks, into a ref namespace for that run. It never runs git against a repo a node wrote, so hooks and config a node plants never run on the host. The next run clones from the host-owned repo.
+- **Fail closed.** If Workcell can't confirm the boundary, the run doesn't start, or stops at once. From Phase 2, if the gate service is unavailable, pending approvals are denied.
 
-| Tier | What Grapple gets | Examples |
-| --- | --- | --- |
-| 1. Full control | Event stream plus a per-tool-call decision hook | Claude Code through its hooks; direct-API adapters, after the proof of concept |
-| 2. Observe | Event stream only | `codex exec --json`, including `--oss` mode for local models through Ollama; most open-source harnesses |
-| 3. Black box | Prompt in, result out | Any CLI agent. The sandbox, proxy, and broker do all enforcement. |
+### Approvals and commands
+
+- In Phase 1, Grapple makes no approval decisions inside a run. Workcell blocks the flags and settings a Grapple relay would need. In Workcell's prompt mode, Claude Code's permission prompts can reach the phone through Remote Control, a vendor path Grapple doesn't see or log.
+- Signal carries run notices and stop commands in Phase 1, and low-risk approvals from Phase 2. Grapple accepts a decision or command only as a quote-reply to its message, carrying that message's single-use code, from the approver's primary device, under the identity key pinned at setup. Signal Desktop is a linked device, so its replies don't count.
+- A change to the pinned Signal key needs administrator authentication on the host. From Phase 2, only the host CLI approves high-risk grants, and every decision from it needs a signature from a key that requires Touch ID for each use.
+- The gate service, signal-cli, and the default scope belong to a separate macOS user. Agents the person runs directly on the host, outside Grapple, can't reach the channel's credentials, write decisions, or widen the default scope.
+
+### Accepted proof-of-concept risks
+
+Workcell keeps OAuth logins inside the sandbox, so a node can use and copy its harness login. Workspace data can also leave through the provider API. Workcell's proxy checks only the TLS server name on hosts it doesn't decrypt, so other origins behind an allowed CDN host stay reachable through domain fronting ([Workcell residual risks](https://github.com/omkhar/workcell/blob/main/docs/security/credential-broker-residual-risk.md)). When a run uses Remote Control, any device signed in to the person's claude.ai account can send that session messages and answer its prompts, outside Grapple's record and Signal's device check. Every coding node therefore holds private data, a provider connection, and a portable login. The proof of concept accepts this risk with limits:
+
+- One harness login per sandbox.
+- No untrusted input. Runs work only on the person's own repos, with no web fetch or search tools and no package registries. Claude Code's web search runs on Anthropic's side, past the egress allowlist, so the run excludes it. A task that needs untrusted input doesn't run under Grapple during the proof of concept.
+- Each run records which login it used and how the login reached the sandbox.
+- The person rotates every login used when the proof of concept ends, at whichever decision record ends it.
+
+After the proof of concept, no sandbox holds a portable login. If Grapple stays in use, its runs move to brokered credentials, through Workcell's API-key broker today or through OAuth brokering in Workcell or [Warden](https://github.com/rickeerickson/warden) later. API keys bill per token and don't support Remote Control, so the decision record names the option the person takes and its cost.
+
+### From Phase 2
+
+- **Capability narrowing.** Grapple rejects a spawn that asks for more than the parent holds.
+- **Lifetime bounds.** A child's deadline is no later than its parent's.
+- **Budget caps.** If Phase 1 shows the need, goal counters with per-node caps. Concurrent turns can overshoot a cap by at most the turns in progress, and Grapple records the overshoot.
+- **Lethal trifecta.** Simon Willison's [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) is access to private data, exposure to untrusted content, and a way to send data out. Every coding node already holds a form of all three through its login, its repo, and its provider connection. Grapple treats any grant that adds to them as high-risk (SR-1). ADR-009 defines which sources count as untrusted.
+
+## Adapter capabilities
+
+Every adapter can start a run with a scope and an account, stream events, and stop. The rest is optional, and Grapple uses only what an adapter declares.
+
+| Capability | Needed for | Claude Code (`claude`) | Codex (`codex exec --json`) | Generic CLI |
+| --- | --- | --- | --- | --- |
+| Per-turn usage | Budgets | Yes | Yes | No |
+| Session resume | Spawn and wait | Yes | Yes | No |
+| Per-tool-call decision hook | Approvals for each tool call | Yes, through hooks, where the sandbox allows them | No | No |
+
+Inside Workcell, MCP configuration reaches a harness only through Workcell's reviewed `claude_mcp` input, and Workcell offers no input for hooks. Phase 1 tests whether the MCP input can reach Grapple on the host. Under Workcell today, the Claude Code adapter doesn't declare the decision hook.
 
 ## Positioning
 
-| Tool | What it orchestrates | Who builds the graph |
-| --- | --- | --- |
-| LangGraph | LLM calls and functions in one process | A developer, at design time |
-| Temporal | Workflow code | A developer, at design time |
-| Claude Code subagents | Subagents of one harness on one machine | The agent |
-| OpenClaw | One personal assistant with broad local access | None; it's a single agent, not a graph |
-| Grapple | Whole agents from any harness | Agents at runtime, inside scopes people set |
+| Tool | What it runs | Phone control | Boundary |
+| --- | --- | --- | --- |
+| LangGraph | LLM calls and tools in a graph a developer writes, which can fan out at runtime | Whatever the app builds on its interrupts | The app's own process |
+| Temporal | Durable workflow code, which can start child workflows at runtime | Whatever the app builds on its signals | None specific to agents |
+| Claude Code | One harness, with subagents | Remote Control | Its OS sandbox and permission settings |
+| Codex | One harness | Through the ChatGPT desktop app | Its sandbox settings |
+| Codex plugin for Claude Code | Codex reviews and tasks inside Claude Code | Through Claude Code | Claude Code's |
+| GitHub Agent HQ | Claude and Codex agents started from GitHub, billed through Copilot | GitHub Mobile | GitHub's |
+| OpenClaw | One personal assistant with broad local access | Chat apps, including Signal | The host, with an optional tool sandbox |
+| Workcell | Codex, Claude Code, Copilot CLI, and Gemini | None of its own | VM, container, egress allowlist, and key broker |
+| Grapple | Claude Code and Codex runs inside Workcell on the person's own subscriptions, with one record across both | Signal for notices, stops, and low-risk approvals | Workcell, plus decisions only the host can make |
 
 ## Non-goals
 
 - **An agent framework.** Grapple doesn't define how an agent reasons. It runs agents that already exist.
 - **A model host.** Model serving stays with providers, Ollama, and vLLM.
-- **An editor on the phone.** The app steers and reviews; it doesn't edit code.
+- **An editor on the phone.** The phone steers and reviews; it doesn't edit code.
 - **A general workflow engine.** Non-agent jobs belong in Temporal, Airflow, or CI.
 
 ## What success looks like
 
-- A developer starts a multi-harness goal from a phone, approves one escalation, and reviews the result without opening a laptop.
-- A node subverted by a prompt injection can't act outside its scope, and the graph shows what it tried.
-- For any goal, the graph answers "what did this cost, what did it touch, and where did this fact come from."
+For the proof of concept, success is a decision backed by data. Phase 1 ends with pivot to Workcell, continue, wrapper is enough, or stop, against criteria fixed in [plan.md](plan.md#phase-1-decision-criteria). Stopping early counts as success.
+
+If the project continues after the proof of concept:
+
+- The person starts and steers cross-vendor work from a phone and approves high-risk grants without weakening the presence check.
+- A node subverted by a prompt injection can't act outside its scope, and the event log shows what it tried, as far as the boundary can see.
+- For any goal, the log answers what ran, under which login and scope, what it touched, and what each harness reported it used.
 
 ## Proof of concept
 
-The first version runs for one person on hardware they already own, at no cost beyond model subscriptions they already pay for.
+The proof of concept is plan Phases 1 to 3. It runs for one person on an Apple Silicon Mac, the only host Workcell launches on. It costs nothing beyond the person's existing Claude and ChatGPT subscriptions and a phone number for the Signal bot.
 
-- **Runtimes.** Models run through the `claude` and `codex` CLIs on the person's own subscriptions. The runtime interface follows how those CLIs behave, with turn-based runs, usage reported per turn, and sessions resumed by ID. A direct-API adapter can replace a CLI adapter later without changing the graph engine.
-- **Waiting.** A CLI run ends when its turn ends, so a node never blocks inside a tool call. A parent waiting on children, or a node waiting on a gate, ends its turn, and Grapple resumes its session when the wait is over.
-- **Accounts and budgets.** Every node on one subscription shares that subscription's usage limits. Each account gets a concurrency cap, and Grapple backs off when a CLI reports a usage limit. Subscriptions have no per-token price, so budgets count turns, tokens, and tool calls, checked at turn boundaries.
-- **Approvals from a phone.** A Telegram bot is the first gate channel. It connects out to Telegram, so the backend needs no public address.
-- **Mobile client.** A PWA served over Tailscale, with Web Push and passkey step-up. It needs no static IP, open port, or paid developer account. A native app comes later if the PWA falls short.
-- **Optional always-on host.** A small cloud VM on Tailscale, with no public IP, can run Grapple so goals continue with the laptop closed.
-- **After the proof of concept.** The credential broker, proxy credential injection, direct-API adapters, hosted runners, and multi-tenancy.
+- **Runtimes.** The `claude` and `codex` CLIs on the person's subscriptions, one login per sandbox. A direct-API adapter can replace a CLI adapter later behind the same runtime interface.
+- **Sandbox.** Workcell strict mode with a read-only container.
+- **Phone.** In Phase 1, Remote Control for Claude Code prompts where it works inside Workcell, and Signal for run notices and stops. From Phase 2, Signal for low-risk approvals and the host CLI with Touch ID for high-risk ones. signal-cli connects out, so the Mac needs no public address.
+- **Waiting, from Phase 2.** A CLI run ends when its turn ends. A node that waits ends its turn, Grapple stops its sandbox, and Grapple resumes the session in a new sandbox once every blocker resolves. ADR-017 settles how.
+- **Not in the proof of concept.** Remote runners, including a cloud VM; local models through Ollama; a mobile app; the knowledge graph; the credential broker; direct-API adapters; and multi-tenancy.
 
 ## Open questions
 
 Each question has a proposed default. [plan.md](plan.md) lists the ADR and the phase that settles each one.
 
-1. **First user.** Proposed: solo developer first. Multi-tenant fields exist in the data model from day one; tenancy features ship later.
-2. **Sandbox and broker.** Build our own, or adopt existing components? Proposed: sandbox and broker interfaces, with Workcell evaluated as the first sandbox backend in the proof of concept and Warden as the broker after it.
-3. **Graph lifetime.** Proposed: one task graph per goal and one long-lived knowledge graph per workspace.
-4. **Child harness and model choice.** Proposed: the parent proposes a harness and model, and policy approves or overrides within the parent's budget.
-5. **Mobile stack.** Decided for the proof of concept: a PWA. Still open is whether and when a native app is worth the paid developer account.
-6. **Knowledge storage for self-hosted runners.** Proposed: content stays on the runner; the control plane stores metadata and references.
+1. **First user.** A solo developer, already decided. Tenant fields arrive with Phase 2 storage.
+2. **Sandbox and broker.** The proof of concept uses Workcell. Still open is whether Workcell or Warden brokers OAuth logins after it (ADR-006).
+3. **Graph lifetime.** Proposed: one task graph per goal. A knowledge graph only if a phase shows the need.
+4. **Child harness and model choice.** Proposed: the parent proposes a harness and model, and policy approves or overrides.
+5. **Phone client.** The proof of concept uses Signal, and adds a passkey approval page over Tailscale only if Phase 1 shows high-risk approvals needed away from the desk. After the proof of concept, ADR-010 chooses between a PWA and an extended chat channel.
+6. **Remote runners.** Proposed: Phase 4 designs the runner endpoint, node placement, and a sandbox for Linux hosts together (ADR-018).
 7. **Direct-API adapter.** Grapple is written in Go, and the vendor agent SDKs are Python and TypeScript. Proposed: when hosted use needs API keys, choose between an SDK in a sidecar process and a minimal Go loop.
