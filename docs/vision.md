@@ -87,7 +87,7 @@ Grapple has two modes, and every release supports both. They share one API and o
 1. The person runs `grapple run --agent claude --repo ~/src/payments "Add retry logic to the payments client"`. That starts a goal with one root node.
 2. Grapple clones the repo to a new branch and starts Claude Code in its own Workcell sandbox. The sandbox holds only the clone and the Claude login. Its egress allows only Workcell's Anthropic endpoints and Grapple's MCP endpoint for the node.
 3. Claude Code works inside that boundary, native subagents included. If the person started the run in Workcell's prompt mode and Remote Control works inside Workcell, permission prompts reach the phone through the Claude app. Otherwise Claude Code runs with its prompts off, and Workcell's boundary is the only check.
-4. Claude Code spawns a Codex node to review its branch, with a narrower scope, and calls `wait`. Grapple ends the turn, stops the sandbox, and resumes the session in a new sandbox when the review finishes.
+4. Claude Code spawns a Codex node to review its branch, with a narrower scope, and calls `wait`. Grapple ends the turn, stops the sandbox, and resumes the node in a new sandbox when the review finishes, from its own transcript where the sandbox carries one and from a handoff otherwise.
 5. The Codex node asks to read a second repo the person owns. That's a low-risk grant, so the gate goes to Signal. A request for a secret or a new egress host would wait for the host CLI and Touch ID instead.
 6. Signal tells the person when the goal starts, ends, fails, or hits a usage limit. A quote-reply with the code from the start message stops it.
 7. When the goal ends, `grapple import` fetches its branch into a repo the host owns, from a git bundle made inside the sandbox. It lists changed files that run code or steer agents, and the person reviews them before pushing from the host.
@@ -148,10 +148,10 @@ Every adapter can start a run with a scope and an account, stream events, and st
 | Capability | Needed for | Claude Code (`claude`) | Codex (`codex exec --json`) | Generic CLI |
 | --- | --- | --- | --- | --- |
 | Per-turn usage | Budgets | Yes | Yes | No |
-| Session resume | Spawn and wait | Yes | Yes | No |
+| Session resume | Keeping the conversation across a wait | Where the sandbox carries transcripts (ADR-017) | Where the sandbox carries transcripts (ADR-017) | No |
 | Per-tool-call decision hook | Approvals for each tool call | Yes, through hooks, where the sandbox allows them | No | No |
 
-Inside Workcell, MCP configuration reaches a harness only through Workcell's reviewed `claude_mcp` input, and Workcell offers no input for hooks. Fit question 1 in plan Phase 1 tests whether the MCP input can reach Grapple on the host. Under Workcell today, the Claude Code adapter doesn't declare the decision hook.
+Inside Workcell, MCP configuration reaches a harness only through Workcell's reviewed `claude_mcp` input, and Workcell offers no input for hooks. Fit question 1 in plan Phase 1 tests whether the MCP input can reach Grapple on the host. Under Workcell today, the Claude Code adapter doesn't declare the decision hook, and neither adapter declares session resume until the Workcell change in ADR-017 lands. Without it, a node resumes from a handoff.
 
 ## Positioning
 
@@ -192,7 +192,7 @@ The proof of concept is plan Phase 3, local mode. Phases 1 and 2 design it and t
 - **Runtimes.** The `claude` and `codex` CLIs on the person's subscriptions, one login per sandbox. A direct-API adapter can replace a CLI adapter later behind the same runtime interface.
 - **Sandbox.** Workcell strict mode with a read-only container.
 - **Phone.** Signal for notices, stops, and low-risk approvals, and Remote Control for Claude Code prompts where it works inside Workcell. High-risk grants go to the host CLI with Touch ID. signal-cli connects out, so the Mac needs no public address.
-- **Waiting.** A CLI run ends when its turn ends. A node that waits ends its turn, Grapple stops its sandbox, and Grapple resumes the session in a new sandbox once every blocker resolves. ADR-017 settles how.
+- **Waiting.** A CLI run ends when its turn ends. A node that waits ends its turn, Grapple stops its sandbox, and Grapple resumes the node in a new sandbox once every blocker resolves, from its own transcript where the sandbox carries one and from a handoff otherwise (ADR-017).
 - **Not in the proof of concept.** Containers for Grapple's own services; remote runners, including a cloud VM; the server and the mobile/web client; the credential broker; local models through Ollama; the knowledge graph; direct-API adapters; and multi-tenancy.
 
 ## Open questions

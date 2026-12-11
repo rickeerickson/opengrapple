@@ -202,10 +202,10 @@ sequenceDiagram
   R->>R: stop the child's sandbox
   C->>C: every blocker resolved, parent back to pending
   C->>R: resume the parent
-  R->>P: new sandbox with the parent's current scope and a new token, then resume the session
+  R->>P: new sandbox with the parent's current scope and a new token, then resume its session or start one from the handoff
 ```
 
-ADR-017 answers the open questions in this flow: how Grapple ends a turn the agent won't end, the order of wait registration, process exit, and session-state flush, and what resume needs besides the transcript.
+[ADR-017](adr/017-wait-resume-durable-execution.md) settles this flow: how Grapple ends a turn the agent won't end, the order of events around a wait, and how a node resumes, from a handoff or from its own checked transcript.
 
 ## Phase order
 

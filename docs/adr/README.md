@@ -28,5 +28,5 @@ Each ADR records one decision, the options it beat, and what follows from it. Th
 | [013](013-runtime-interface.md) | Runtime interface | Proposed |
 | [015](015-phone-gate-channel.md) | Phone gate channel | Accepted |
 | [016](016-run-workspace-and-work-import.md) | Run workspace and work import | Accepted |
-| [017](017-wait-resume-durable-execution.md) | Wait, resume, and durable execution | Proposed |
+| [017](017-wait-resume-durable-execution.md) | Wait, resume, and durable execution | Accepted |
 | [019](019-deployment-modes-and-api.md) | Deployment modes and API | Proposed |

@@ -1,6 +1,6 @@
 # ADR-017: Wait, resume, and durable execution
 
-- Status: Proposed
+- Status: Accepted by the maintainer on 2026-12-11
 - Date: 2026-12-11
 - Needed by: Phase 3
 - Related: FR-GR-10, FR-GR-11, FR-LC-1, FR-LC-3, FR-LC-5, FR-LC-6, FR-EX-9, FR-EX-10, FR-HA-3, FR-HA-5, NFR-2, ADR-003, ADR-004, ADR-013, [workcell-fit.md](../workcell-fit.md), [architecture.md wait and resume](../architecture.md#wait-and-resume)
@@ -125,7 +125,9 @@ A node is stopped when Docker reports its run's container and that run's egress 
 - FR-EX-10 holds. Under handoff, nothing crosses sandboxes. Under native resume, only a checked transcript crosses, apart from the login and settings.
 - The transcript store holds every file an agent read. It belongs to the daemon's user, and the retention rule in ADR-003 covers it.
 
-## Changes to other documents if accepted
+## Changes to other documents
+
+These were applied when the ADR was accepted.
 
 - **FR-EX-10.** "Grapple treats harness session state as untrusted. Only a node's transcript passes from one sandbox to the next, apart from its login and settings, and only after Grapple checks it against the recorded stream. Otherwise nothing passes."
 - **FR-HA-3 and FR-HA-5.** The Claude Code and Codex adapters declare session resume only where the sandbox exports and restages transcripts.
