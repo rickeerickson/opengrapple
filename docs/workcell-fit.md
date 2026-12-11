@@ -1,6 +1,6 @@
 # Workcell fit answers
 
-- Status: Answered from source. Question 4 confirmed live, and question 6 in part. Other live spikes pending.
+- Status: Answered from source. Questions 1 and 4 confirmed live, and question 6 in part. Other live spikes pending.
 - Updated: 2026-12-11
 - Related: [plan.md Phase 1](plan.md#phase-1-design), [ADR-005](adr/005-sandbox-backend.md), [architecture.md](architecture.md)
 
@@ -10,7 +10,7 @@ Phase 1 asks eight questions about whether Workcell can hold what Grapple needs.
 
 | # | Question | Answer from source | Spike needed | Effect on Grapple |
 | --- | --- | --- | --- | --- |
-| 1 | MCP config reaches a host endpoint | No on the default strict path. Partly with the egress proxy off. | Yes | Blocks Phase 3b until a Workcell change or another transport |
+| 1 | MCP config reaches a host endpoint | No, confirmed live. Claude Code ignores the staged config, and the proxy refuses the host. | Done | Blocks Phase 3b until a two-part Workcell change |
 | 2 | Remote Control in prompt mode | Unknown | Yes | Phone prompts are optional, so this doesn't block Phase 3 |
 | 3 | Two runs with different allowlists at once | Partly, with one Colima profile, and so one VM, per run | Yes | One sandbox at a time, unless a VM per run is affordable |
 | 4 | Exclude web fetch and search tools | Yes, confirmed live | Done | SR-9 can hold, with a check on every run |
@@ -25,7 +25,14 @@ Phase 1 asks eight questions about whether Workcell can hold what Grapple needs.
 - **What Workcell does.** `claude_mcp` is copied verbatim to `~/.mcp.json` (`runtime/container/home-control-plane.sh:680-696`). Workcell denies `--mcp-config` (`internal/providerpolicy/providerpolicy.go:172-177`), and its test only checks that the file exists (`scripts/container-smoke.sh:1792-1793`). Whether Claude Code loads `~/.mcp.json` from `HOME` while it works in `/workspace` is unknown from source.
 - **Reachability on the default path.** Strict Colima sends egress through a per-session proxy. The proxy refuses IP-literal endpoints (`internal/egressproxy/allowlist.go:62-65`) and every private, loopback, link-local, and CGNAT address (`internal/egressproxy/proxy.go:65-79`). The Colima host interface is a private address.
 - **With `--egress-proxy=off`.** An IP-literal `host:port` becomes an iptables accept rule with no private-range check (`internal/injectionpolicy/endpoint.go:35-73`, `scripts/colima-egress-allowlist.sh:392-394`). Turning the proxy off also drops its per-session filtering.
-- **Effect.** Phase 3b's MCP endpoint per node can't be reached on Workcell's default path. Options are a Workcell change that lets a declared Grapple endpoint through the proxy, or a stdio MCP shim inside the sandbox that relays calls through files in `/workspace`, which needs no network. ADR-007 chooses.
+- **Spike, run on 2026-12-11.** Strict launches on the question 4 throwaway repo, with a stub HTTP endpoint on the Mac and no login staged.
+  - Workcell staged the config: `~/.mcp.json` existed with mode 0600 and the exact contents.
+  - Claude Code 2.1.325 ignored it. Its `init` event listed no MCP servers, and `claude mcp list` printed "No MCP servers configured."
+  - With the host IP in `allow_endpoints`, the launch stopped: "--egress-proxy allowlist has an IP literal endpoint".
+  - With `host.lima.internal:47123` in `allow_endpoints`, the launch went ahead. Inside the sandbox the name resolved to the proxy (`172.18.0.1`). A request was reset, and the session's `egress-deny.jsonl` recorded `blocked_address` for that host.
+  - A direct connection to the host IP failed at once. The stub received no request in any run.
+  - These two checks used Workcell's debug-command path (`--allow-arbitrary-command`), which keeps the same network policy.
+- **Effect.** A node can't reach Grapple's MCP endpoint on Workcell as it is, by any route. Workcell needs two changes: make `claude_mcp` take effect for Claude Code, and let a declared host endpoint through the proxy. A stdio relay through files needs only the first. ADR-007 records the proposal.
 
 ## 2. Remote Control in prompt mode
 
