@@ -2,7 +2,7 @@
 
 - Status: Draft
 - Updated: 2026-12-11
-- Related: [requirements.md](requirements.md), [plan.md](plan.md)
+- Related: [requirements.md](requirements.md), [plan.md](plan.md), [architecture.md](architecture.md)
 
 ## Summary
 
