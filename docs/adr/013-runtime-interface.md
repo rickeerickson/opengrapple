@@ -41,7 +41,7 @@ type Session interface {
 ```
 
 - **The sandbox runs the harness.** A CLI adapter builds the command line, environment, and staged files, asks the sandbox to run them, and parses the output. A direct-API adapter runs its model loop in the runner and uses the sandbox only to run tools.
-- **Turn ends are explicit.** An adapter reports a turn end only when the harness reports one. A run that exits without one leaves its node `interrupted` (FR-LC-6).
+- **Turn ends are explicit.** An adapter reports a turn end only when the harness reports one. A run that exits without one leaves its node `interrupted`, unless the node had already recorded a wait. That node stays `waiting`, including when Grapple stopped a harness that kept working after `wait` (FR-LC-6, FR-GR-10).
 - **Usage limits are typed.** An adapter that sees a usage or rate-limit error reports it as a typed event with the reset time when the harness gives one, so the scheduler can hold the account (FR-AC-2).
 - **Capabilities gate features.** Grapple admits a spawn or a wait only from a node whose adapter declares `SessionResume`. It builds budgets only from adapters that declare `TurnUsage`, and decision hooks only where an adapter declares `ToolCallHook`.
 - **Adapters.** Phase 3 builds a fake adapter (FR-HA-2), a Claude Code adapter that parses `stream-json` output (FR-HA-3), and a Codex adapter that parses `codex exec --json` output (FR-HA-5). Under Workcell, the Claude Code adapter declares no tool-call hook.
