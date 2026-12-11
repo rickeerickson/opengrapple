@@ -50,7 +50,7 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - [threat-model.md](threat-model.md), the local-mode STRIDE model with the Signal setup checklist, in draft, with no open Critical or High finding.
 - **Deliverables.**
   - Every ADR the [decisions table](#decisions-to-record) needs by Phase 3, written up and accepted. That includes ADR-017, which answers the questions below, and ADR-019, which defines the API both modes serve.
-  - Answers to the Workcell fit questions below. [workcell-fit.md](workcell-fit.md) answers each one from Workcell's source. Question 4 is confirmed by a live run. Question 1 is confirmed by a live run too. Live spikes remain for questions 2, 3, and 8, the fault-injection part of question 6, and session resume, each on a throwaway repo.
+  - Answers to the Workcell fit questions below. [workcell-fit.md](workcell-fit.md) answers each one from Workcell's source. Live runs confirmed questions 1, 3, 4, and 6. Questions 2 and 8 and session resume remain. They need the maintainer's Claude login or administrator access.
   - The local-mode STRIDE threat model (SR-5), with the Signal setup checklist (FR-GC-4), reviewed with no open Critical or High finding.
 - **Workcell fit questions.**
   1. Can an MCP configuration staged through Workcell's `claude_mcp` input reach a stub Grapple endpoint on the host through an allowlisted `host:port`? The stub listens only on the Colima interface. Phase 3 graphs need this.
@@ -65,7 +65,7 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - Questions 1, 4, 5, and 6 block Phase 3, because graphs, SR-9, work import, and FR-RN-5 depend on them. Each "no" needs a Workcell change, made in the Workcell repo, or a design change recorded in an ADR, before Phase 3 starts. Question 1 is "no", confirmed live. Claude Code ignores the staged MCP config, and the proxy refuses the host. That blocks 3b. Proposed ADR-007 asks Workcell for a two-part change, with a file relay that needs only the first part as the fallback.
   - Session resume in a new sandbox is also "no" from source, because Workcell rebuilds the harness home at every launch. ADR-017 resumes a node from a handoff first, which needs no Workcell change, and natively once a proposed Workcell change exports transcripts.
   - Question 7 is "no", so Phase 4 needs a Workcell change before it brokers credentials.
-  - On a "no" to question 3, Grapple runs one sandbox at a time (FR-RN-1).
+  - Question 3 is "yes" with a VM per run, so FR-RN-1 allows sandboxes at once. Memory and Workcell's profile per workspace set the limit (ADR-007).
   - On a "no" to question 8, the daemon stops runs through a helper running as the person, and the threat model records that the person's own processes can change a live run or block a stop.
 - **ADR-017 questions.** These come from the Codex review of an earlier revision of this plan. [ADR-017](adr/017-wait-resume-durable-execution.md), accepted, answers each one.
   1. Whether to build durable execution on SQLite with a job queue or on Temporal.
