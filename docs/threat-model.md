@@ -58,8 +58,8 @@ Each finding rates the risk that remains after its mitigations, as Critical, Hig
 | TM-9 | Information disclosure | A node copies its portable harness login out through the provider API. | One login per sandbox (FR-RN-2), each run records the login it used, and logins get rotated when Phase 4 brokers them (SR-9). | A copied login works until it's rotated. | High | Accepted (vision, accepted risks until Phase 4) |
 | TM-10 | Information disclosure | Workspace data leaves through the provider API. | Runs use only the person's own repos (SR-9). | Any repo a run sees can reach the provider and anyone holding the copied login. | Medium | Accepted (vision, accepted risks until Phase 4) |
 | TM-11 | Information disclosure | A node reaches other origins behind an allowed CDN host through domain fronting. | Workcell's proxy checks the TLS server name. The allowlist holds only provider endpoints. | Workcell documents this as a residual risk. | Medium | Accepted (vision, accepted risks until Phase 4) |
-| TM-12 | Tampering | Web content reaches a node through the provider's server-side web search, which egress rules can't block. | The run excludes `WebFetch` and `WebSearch` (ADR-007, SR-9). | Fit question 4 says Workcell passes the flag, but no run has confirmed that Claude Code drops both tools. | High | Open (fit question 4 spike) |
-| TM-13 | Tampering | Workcell reports egress as enforced when it isn't. | Grapple checks `--dry-run` before launch and the session record after (FR-RN-5, ADR-007). Workcell stops a launch whose rules or proxy fail. | Whether foreground launches write a session record is unconfirmed. Until then, only the pre-launch check holds. | Medium | Open (fit question 6 spike) |
+| TM-12 | Tampering | Web content reaches a node through the provider's server-side web search, which egress rules can't block. | The run excludes `WebFetch` and `WebSearch` (ADR-007, SR-9). A live run confirmed Claude Code drops both ([workcell-fit.md](workcell-fit.md#4-excluding-web-fetch-and-search)). Grapple reads the tool list in each run's first event and stops the run if a tool outside its list appears. | A later harness version could add a web tool under another name. The per-run check catches one Grapple doesn't know. | Low | Mitigated |
+| TM-13 | Tampering | Workcell reports egress as enforced when it isn't. | Grapple checks `--dry-run` before launch and the hash-chained `launch` audit record after (FR-RN-5, ADR-007). A live run confirmed that record holds every field the dry run shows. Workcell stops a launch whose rules or proxy fail. | Both reports come from Workcell's settings, not from a measurement, and no fault-injection test has run yet. | Medium | Open (fault injection, fit question 6) |
 | TM-14 | Tampering | Repo text other people wrote, e.g. merged pull requests or vendored code, steers a node. | The person declares which repos are their own (ADR-009). The node's reach is limited to its scope, and TM-2 covers what comes back. | Repos trusted by declaration can still hold hostile text. | Medium | Accepted (ADR-009) |
 
 ## Person's user to the daemon's user
@@ -96,8 +96,8 @@ Each finding rates the risk that remains after its mitigations, as Critical, Hig
 
 ## Open findings before Phase 3
 
-- **TM-12 (High).** Run the fit question 4 spike. If Claude Code keeps either tool, Phase 3 needs another way to exclude it, e.g. a Workcell change to the managed settings, before any run.
-- **TM-13 (Medium).** Run the fit question 6 spike. It confirms the after-launch check.
+- No Critical or High finding is open. TM-12 closed on 2026-12-11 after the fit question 4 spike.
+- **TM-13 (Medium).** Run the fault-injection part of the fit question 6 spike.
 - **TM-18 (Medium).** Run the fit question 8 spike. A "no" lowers SR-8 for the sandbox runtime, not for the gate service.
 
 ## Signal setup checklist

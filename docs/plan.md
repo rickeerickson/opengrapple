@@ -47,10 +47,10 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - [architecture.md](architecture.md), with Mermaid diagrams for the parts and trust boundaries in local mode and in server mode, the node lifecycle, wait and resume, and the order of these phases.
   - ADRs 001, 004, 005, 015, and 016, accepted. ADRs 002, 003, 007, 008, 009, 013, 017, and 019, proposed and waiting for the maintainer's acceptance.
   - [workcell-fit.md](workcell-fit.md), answering each fit question from Workcell's source.
-  - [threat-model.md](threat-model.md), the local-mode STRIDE model with the Signal setup checklist, in draft. TM-12 is open at High until the fit question 4 spike.
+  - [threat-model.md](threat-model.md), the local-mode STRIDE model with the Signal setup checklist, in draft, with no open Critical or High finding.
 - **Deliverables.**
   - Every ADR the [decisions table](#decisions-to-record) needs by Phase 3, written up and accepted. That includes ADR-017, which answers the questions below, and ADR-019, which defines the API both modes serve.
-  - Answers to the Workcell fit questions below. [workcell-fit.md](workcell-fit.md) answers each one from Workcell's source. Live spikes remain for questions 1, 2, 3, 6, and 8 and for session resume, each on a throwaway repo.
+  - Answers to the Workcell fit questions below. [workcell-fit.md](workcell-fit.md) answers each one from Workcell's source. Question 4 is confirmed by a live run. Live spikes remain for questions 1, 2, 3, and 8, the fault-injection part of question 6, and session resume, each on a throwaway repo.
   - The local-mode STRIDE threat model (SR-5), with the Signal setup checklist (FR-GC-4), reviewed with no open Critical or High finding.
 - **Workcell fit questions.**
   1. Can an MCP configuration staged through Workcell's `claude_mcp` input reach a stub Grapple endpoint on the host through an allowlisted `host:port`? The stub listens only on the Colima interface. Phase 3 graphs need this.
