@@ -39,9 +39,10 @@ EOF
 }
 
 # The gate finds files with git, so outside a work tree it would find none
-# and pass every check. Refuse to run instead.
+# and pass every check. Refuse to run instead. In a bare repo or a .git
+# directory, rev-parse prints "false" and still exits 0, so check the output.
 require_work_tree() {
-    if ! git -C "${SCRIPT_DIR}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    if [ "$(git -C "${SCRIPT_DIR}" rev-parse --is-inside-work-tree 2>/dev/null)" != "true" ]; then
         log_error "not a git work tree: ${SCRIPT_DIR}"
         log_error "the gate finds files with git ls-files; run it from a clone"
         exit 2
