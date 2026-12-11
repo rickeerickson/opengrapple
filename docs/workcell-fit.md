@@ -1,6 +1,6 @@
 # Workcell fit answers
 
-- Status: Answered from source. Live spikes pending.
+- Status: Answered from source. Question 4 confirmed live, and question 6 in part. Other live spikes pending.
 - Updated: 2026-12-11
 - Related: [plan.md Phase 1](plan.md#phase-1-design), [ADR-005](adr/005-sandbox-backend.md), [architecture.md](architecture.md)
 
@@ -13,9 +13,9 @@ Phase 1 asks eight questions about whether Workcell can hold what Grapple needs.
 | 1 | MCP config reaches a host endpoint | No on the default strict path. Partly with the egress proxy off. | Yes | Blocks Phase 3b until a Workcell change or another transport |
 | 2 | Remote Control in prompt mode | Unknown | Yes | Phone prompts are optional, so this doesn't block Phase 3 |
 | 3 | Two runs with different allowlists at once | Partly, with one Colima profile, and so one VM, per run | Yes | One sandbox at a time, unless a VM per run is affordable |
-| 4 | Exclude web fetch and search tools | Yes | Short | SR-9 can hold |
+| 4 | Exclude web fetch and search tools | Yes, confirmed live | Done | SR-9 can hold, with a check on every run |
 | 5 | Sandbox writes a git bundle the host reads | Yes | Minimal | Import works. The bundle is agent-controlled input. |
-| 6 | Read planned settings and confirm egress before the first prompt | Partly | Yes | Use `--dry-run` and a detached session, not `--inspect` |
+| 6 | Read planned settings and confirm egress before the first prompt | Partly. The records exist, confirmed live. | Fault injection only | Use `--dry-run` before launch and the launch audit record after, not `--inspect` |
 | 7 | Broker refuses a different credential | No | No | Phase 4 needs a Workcell change |
 | 8 | Workcell under a separate macOS user | Partly | Yes | Unknown without a GUI session |
 | - | Session resume in a new sandbox (ADR-017) | No | Short | Blocks wait and resume as designed |
@@ -44,7 +44,14 @@ Phase 1 asks eight questions about whether Workcell can hold what Grapple needs.
 ## 4. Excluding web fetch and search
 
 - Workcell allows `--tools` and `--disallowed-tools` (`adapters/claude/adapter.toml:56-57,68`), checks Claude arguments only against a denylist (`internal/providerpolicy/providerpolicy.go:129-177`), and passes them to Claude unchanged (`runtime/container/provider-wrapper.sh:491-494`).
-- **Spike.** Run a prompt that asks for a fetch with `--disallowed-tools WebFetch,WebSearch`, and confirm Claude has no such tool.
+- **Spike, run on 2026-12-11.** Two foreground launches in strict mode with a read-only container, on a throwaway repo, with Workcell at `d52dc8f8` running Claude Code 2.1.325. No login was staged, so the model was never called. Claude Code's first stream-json event, `system` `init`, lists the tools it offers the model, and it arrives before any API call.
+  - Without the flag, `init` listed 23 tools, including `WebFetch` and `WebSearch`.
+  - With `--disallowed-tools WebFetch,WebSearch`, `init` listed 21 tools, with neither.
+  - `--disallowed-tools` takes a variable number of values, so it swallows a prompt placed after it. The prompt has to come right after `-p`.
+  - Other results:
+    - Stream-json went to stdout and Workcell's messages to stderr.
+    - Workcell stopped the VM after each session.
+    - A later launch took 25 to 34 seconds, including 10 to 18 seconds to start the VM. The first launch also prepared the image, in 1 minute 36 seconds.
 
 ## 5. Writing a git bundle the host reads
 
@@ -59,7 +66,11 @@ Phase 1 asks eight questions about whether Workcell can hold what Grapple needs.
 - The summary's `egress_enforcement` is derived from settings, not measured after the rules apply. A failed proxy start stops the launch (`scripts/workcell:10727-10728`).
 - The session record from `workcell session show` also carries `egress_enforcement` (`internal/host/sessions/sessions.go:65`).
 - Workcell has no flag to hold the first prompt. A detached `workcell session start` with no prompt, then `session show`, then `session send` (`scripts/workcell:4397-4470`) lets Grapple check before the agent gets its task.
-- **Effect.** FR-RN-5 uses `--dry-run` before launch and the session record after, and holds the prompt through a detached session.
+- **Spike results, from the question 4 launches.**
+  - Foreground launches write a session record. It holds `egress_enforcement`, `credential_mode`, the profile, the mode, and the assurance labels, but not the endpoints or the autonomy.
+  - The `launch` event in the profile's audit log holds every field the dry run shows, including `network_policy`, `endpoints`, and `agent_autonomy`, and it is hash-chained.
+  - Not yet run: a fault-injection test, e.g. stopping the proxy during a run.
+- **Effect.** FR-RN-5 uses `--dry-run` before launch, and after launch the `launch` audit record, checked with `workcell session verify`.
 
 ## 7. The broker and a different credential
 

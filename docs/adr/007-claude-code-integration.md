@@ -19,7 +19,8 @@ Phase 3 runs Claude Code inside Workcell (ADR-005). The fit answers settle most 
   - one of Grapple's Colima profiles;
   - the run's clone as the workspace (ADR-016).
 - **Claude Code runs headless.** The arguments are `-p <prompt> --output-format stream-json --verbose --disallowed-tools WebFetch,WebSearch`.
-  - The prompt goes in the arguments, because the container has no stdin.
+  - The prompt goes in the arguments, because the container has no stdin. It comes right after `-p`, because `--disallowed-tools` takes a variable number of values and would swallow a prompt placed after it.
+  - Grapple reads the tool list in the run's first event, `system` `init`, and stops the run if any tool outside the run's list appears. A live run confirmed that the exclusion removes both tools ([workcell-fit.md](../workcell-fit.md#4-excluding-web-fetch-and-search)).
   - The tool exclusion keeps web content out (SR-9, ADR-009). Web search runs on the provider's side, so the egress allowlist can't stop it, and the exclusion is the control.
 - **One login per sandbox.** Grapple stages the account's login as `claude_auth` (FR-RN-2). Until Phase 4 it is a portable login (SR-9).
 
@@ -27,7 +28,7 @@ Phase 3 runs Claude Code inside Workcell (ADR-005). The fit answers settle most 
 
 1. Grapple runs the same command with `--dry-run` and reads the launch summary. That includes network policy, endpoints, egress enforcement, credential mode, autonomy, container mutability, and profile. Grapple refuses the run if any of them differs from the run's scope. `--inspect` omits the egress fields, so Grapple doesn't use it.
 2. Workcell applies the egress rules and starts the proxy before `docker run`, and it stops the launch if either fails. So the prompt never runs before enforcement is in place, even though Grapple can't hold it back.
-3. Once the run starts, Grapple reads the session record from `workcell session show` and compares it with the dry run. On a mismatch it stops the run. The event log records the time between launch and this check, as FR-RN-5 requires when the prompt can't be held.
+3. Once the run starts, Grapple reads the run's `launch` record from the profile's audit log, checks its hash chain with `workcell session verify`, and compares it with the dry run. The session record lacks the endpoints and the autonomy, so it isn't enough by itself. On a mismatch Grapple stops the run. The event log records the time between launch and this check, as FR-RN-5 requires when the prompt can't be held.
 
 ### Output and capabilities
 
@@ -61,4 +62,3 @@ Graph nodes don't use Claude Code's permission prompts or Remote Control. If the
 ## Open questions
 
 - How Grapple passes a prompt too long for the argument limit, e.g. through a staged input file the prompt points to. Phase 3a decides if it comes up.
-- Whether the session record exists for foreground launches and carries every field the dry run shows. The fit question 6 spike checks this.
