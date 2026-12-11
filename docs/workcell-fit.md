@@ -1,6 +1,6 @@
 # Workcell fit answers
 
-- Status: Answered from source. Questions 1 and 4 confirmed live, and question 6 in part. Other live spikes pending.
+- Status: Answered from source. Questions 1, 3, 4, and 6 confirmed live. Questions 2 and 8 and session resume need the maintainer's login or administrator access.
 - Updated: 2026-12-11
 - Related: [plan.md Phase 1](plan.md#phase-1-design), [ADR-005](adr/005-sandbox-backend.md), [architecture.md](architecture.md)
 
@@ -12,10 +12,10 @@ Phase 1 asks eight questions about whether Workcell can hold what Grapple needs.
 | --- | --- | --- | --- | --- |
 | 1 | MCP config reaches a host endpoint | No, confirmed live. Claude Code ignores the staged config, and the proxy refuses the host. | Done | Blocks Phase 3b until a two-part Workcell change |
 | 2 | Remote Control in prompt mode | Unknown | Yes | Phone prompts are optional, so this doesn't block Phase 3 |
-| 3 | Two runs with different allowlists at once | Partly, with one Colima profile, and so one VM, per run | Yes | One sandbox at a time, unless a VM per run is affordable |
+| 3 | Two runs with different allowlists at once | Yes, with a VM per run, confirmed live | Done | Concurrent sandboxes, one profile each, limited by memory and by Workcell's profile per workspace |
 | 4 | Exclude web fetch and search tools | Yes, confirmed live | Done | SR-9 can hold, with a check on every run |
 | 5 | Sandbox writes a git bundle the host reads | Yes | Minimal | Import works. The bundle is agent-controlled input. |
-| 6 | Read planned settings and confirm egress before the first prompt | Partly. The records exist, confirmed live. | Fault injection only | Use `--dry-run` before launch and the launch audit record after, not `--inspect` |
+| 6 | Read planned settings and confirm egress before the first prompt | Yes for Grapple's checks, confirmed live. A failed proxy fails closed. | Done | Use `--dry-run` before launch, the launch audit record after, and watch the proxy container |
 | 7 | Broker refuses a different credential | No | No | Phase 4 needs a Workcell change |
 | 8 | Workcell under a separate macOS user | Partly | Yes | Unknown without a GUI session |
 | - | Session resume in a new sandbox (ADR-017) | No | Short | Handoff resume first. Native resume needs a Workcell change. |
@@ -46,7 +46,12 @@ Phase 1 asks eight questions about whether Workcell can hold what Grapple needs.
 - `--colima-profile` picks the profile per launch (`scripts/workcell:9689-9692`), and a profile is bound to one workspace (`scripts/workcell:10271-10279`).
 - Within one profile, the iptables rules are profile-wide, and the last launch replaces them for every container, even with the proxy (`docs/injection-policy.md:362-379,401`).
 - Each profile is its own VM, by default with 4 CPUs, 8 GiB of memory, and 60 GiB of disk (`runtime/profiles/strict.env:1-4`), plus its own prepared image.
-- **Effect.** Grapple runs one sandbox at a time (FR-RN-1), unless a VM per concurrent run proves affordable in the spike.
+- **Spike, run on 2026-12-11.** Two strict launches at once, on two throwaway repos and so two profiles. One allowed `example.com:443` and the other `example.org:443`. The second VM had 2 CPUs and 4 GiB of memory.
+  - The runs overlapped for 23 seconds. Each got HTTP 200 from its own host and no connection to the other's.
+  - The new profile's first launch, which created the VM and prepared its image, took 126 seconds. The two runs together took 64 seconds.
+  - With both VMs running lightly loaded, their processes used 3.7 GiB of resident memory in total. This doesn't measure an agent under real load.
+  - These runs used Workcell's debug-command path, which keeps the same network policy.
+- **Effect.** FR-RN-1's condition holds, so Grapple can run sandboxes at once, each in its own profile. Two costs set the limit. Each VM takes memory, and Workcell binds a profile to one workspace path, so a fresh clone path per run means a new VM and a fresh image build on every run. ADR-007 records this as an open question.
 
 ## 4. Excluding web fetch and search
 
@@ -76,9 +81,12 @@ Phase 1 asks eight questions about whether Workcell can hold what Grapple needs.
 - **Spike results, from the question 4 launches.**
   - Foreground launches write a session record. It holds `egress_enforcement`, `credential_mode`, the profile, the mode, and the assurance labels, but not the endpoints or the autonomy.
   - The `launch` event in the profile's audit log holds every field the dry run shows, including `network_policy`, `endpoints`, and `agent_autonomy`, and it is hash-chained.
-  - Not yet run: a fault-injection test, e.g. stopping the proxy during a run.
   - Workcell signs the audit chain only when a session ends (`scripts/workcell:3641`), so `workcell session verify` works only after a run stops. It passed on a finished spike session.
-- **Effect.** FR-RN-5 uses `--dry-run` before launch, the `launch` audit record while the run is live, and `workcell session verify` after it stops.
+- **Fault injection, run on 2026-12-11.** A sandbox requested `api.anthropic.com` every few seconds, and the host stopped its proxy container, `wc-egress-<session id>`, partway through.
+  - Every request after the stop failed. The agent's container kept running on the session's internal network, which has no other way out.
+  - Workcell didn't notice. The session exited 0, its record still showed `egress_enforcement=proxy`, and the audit log had no event for the proxy's exit.
+  - The proxy's exit was visible on the profile's Docker socket.
+- **Effect.** FR-RN-5 uses `--dry-run` before launch, the `launch` audit record while the run is live, and `workcell session verify` after it stops. Grapple also watches the run's proxy container and stops the run if it exits, because Workcell won't.
 
 ## 7. The broker and a different credential
 
