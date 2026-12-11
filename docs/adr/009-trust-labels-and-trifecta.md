@@ -1,6 +1,6 @@
 # ADR-009: Trust labels and the trifecta rule
 
-- Status: Proposed
+- Status: Accepted by the maintainer on 2026-12-11
 - Date: 2026-12-11
 - Needed by: Phase 3
 - Related: SR-1, SR-9, FR-GT-7, FR-RN-3, FR-KG-3, ADR-002, [vision safety model](../vision.md#safety-model)

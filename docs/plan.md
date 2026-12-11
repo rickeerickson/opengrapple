@@ -45,7 +45,7 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - A GitHub Actions workflow that runs the gate with pinned tool versions.
   - An ADR template and index under `docs/adr/`.
   - [architecture.md](architecture.md), with Mermaid diagrams for the parts and trust boundaries in local mode and in server mode, the node lifecycle, wait and resume, and the order of these phases.
-  - ADRs 001, 004, 005, 007, 015, 016, and 017, accepted. ADRs 002, 003, 008, 009, 013, and 019, proposed and waiting for the maintainer's acceptance.
+  - Every ADR needed by Phase 3 is accepted. That's 001 to 005, 007 to 009, 013, 015 to 017, and 019.
   - [workcell-fit.md](workcell-fit.md), answering each fit question from Workcell's source.
   - [threat-model.md](threat-model.md), the local-mode STRIDE model with the Signal setup checklist, in draft, with no open Critical or High finding.
 - **Deliverables.**
@@ -216,24 +216,24 @@ These P3 items have no phase yet. Each one needs a phase that shows the need.
 | ADR | Decision | Default | Needed by |
 | --- | --- | --- | --- |
 | 001 | First user and when tenancy ships | Decided: solo developer first, with tenant fields from Phase 3 | Phase 3 |
-| 002 | How to represent capabilities and scope | Proposed: own Go types first, then evaluate Biscuit, UCAN, and macaroons before Phase 4 | Phase 3 |
-| 003 | Event model | Proposed: an append-only event log as the record, with views built from it, the same in both modes | Phase 3 |
+| 002 | How to represent capabilities and scope | Decided: own Go types, with the harness base from policy and the delegated part checked by `Covers`. Biscuit, UCAN, and macaroons get evaluated before Phase 4. | Phase 3 |
+| 003 | Event model | Decided: an append-only event log as the record, with views built from it, the same in both modes | Phase 3 |
 | 004 | Local process model | Decided: a local daemon (`grapple serve`) under a separate macOS user holds the gate service, signal-cli, and the default scope, and runs Workcell and Grapple's Colima profile if fit question 8 allows. The CLI talks to it. | Phase 3 |
 | 005 | Sandbox backend | Decided: Workcell strict mode on the Mac, behind a backend interface, with a Linux sandbox added in Phase 4 (ADR-018) | Phase 3 |
 | 006 | Credential broker | Proposed: brokered OAuth logins and API keys, through Workcell's broker or Warden, with changes made in their repos | Phase 4 |
 | 007 | Claude Code integration | Decided: each run is a headless foreground Workcell launch with stream-json output and web tools excluded. Grapple checks `--dry-run` before launch, the `launch` audit record and the proxy container during the run, and the signed audit chain after. Nodes reach Grapple's MCP server through a two-part Workcell change, with a file relay as the fallback. | Phase 3 |
-| 008 | Who picks a child's harness and model | Proposed: the parent proposes, and policy approves or overrides | Phase 3 |
-| 009 | Trust labels and the trifecta rule | Proposed: the default scope, which sources count as untrusted, and which grants SR-1 marks high-risk. Web content, issue and PR text from other people, package registries, and output from a node that read any of them count as untrusted. | Phase 3 |
+| 008 | Who picks a child's harness and model | Decided: the parent proposes, and policy approves or rejects with a reason. Grapple never substitutes a model quietly. | Phase 3 |
+| 009 | Trust labels and the trifecta rule | Decided: the default scope, which sources count as untrusted, and which grants SR-1 marks high-risk. Web content, issue and PR text from other people, package registries, and output from a node that read any of them count as untrusted. | Phase 3 |
 | 010 | Mobile/web client | Proposed: a PWA over Tailscale, confirmed or changed by the Phase 2 tests | Phase 5 |
 | 011 | Where knowledge content lives for self-hosted runners | Proposed: on the runner, with metadata and references in the control plane | Later |
 | 012 | Module path and org move | Proposed: change the module path before the first tagged release | First tag |
-| 013 | Runtime interface | Proposed: one Go interface for CLI and direct-API adapters, with required operations and declared optional capabilities | Phase 3 |
+| 013 | Runtime interface | Decided: one Go interface for CLI and direct-API adapters. The runner owns the sandbox, and adapters declare turn ends, per-turn usage, session resume, and a tool-call hook. | Phase 3 |
 | 014 | Direct-API adapter | Proposed: a vendor agent SDK in a sidecar process, or a minimal Go loop | Later |
 | 015 | Phone gate channel | Decided: Signal through signal-cli on its own number, under the daemon's macOS user, for notices, stops, and low-risk approvals. A decision or command is a quote-reply with a single-use code from the pinned primary device, and re-pinning needs administrator authentication on the host. In local mode, high-risk grants go only to the host CLI, which signs with a Secure Enclave key that needs Touch ID for each use. | Phase 3 |
 | 016 | Run workspace and work import | Decided: a clone of a host-owned repo per run, on a new branch. Work leaves as a git bundle made inside the sandbox and is fetched into the host-owned repo. | Phase 3 |
 | 017 | Wait, resume, and durable execution | Decided: SQLite in the daemon for the event log and jobs. A resumed node starts from a handoff Grapple records, and resumes its own session once a proposed Workcell change exports transcripts apart from the login. | Phase 3 |
 | 018 | Linux runner sandbox | Proposed: a Linux sandbox for runners, starting with the Azure VM deferred from the proof of concept | Phase 4 |
-| 019 | Deployment modes and API | Proposed: one Go codebase with a control plane and a runner. In local mode, one native daemon on the Mac runs both and serves a versioned API on a local socket. In server mode, the control plane runs as a container and serves the same API over Tailscale with HTTPS, and runners connect out to it. A local event log moves to a server by export and import. | Phase 3 |
+| 019 | Deployment modes and API | Decided: one `grapple` binary with a control plane and a runner, picked by subcommand. In local mode, one native daemon on the Mac runs both and serves a versioned API on a local socket. In server mode, the control plane runs as a container and serves the same API over Tailscale with HTTPS, and runners connect out to it. A local event log moves to a server by export and import. | Phase 3 |
 
 ## Risks
 

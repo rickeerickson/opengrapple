@@ -1,6 +1,6 @@
 # ADR-002: How to represent capabilities and scope
 
-- Status: Proposed
+- Status: Accepted by the maintainer on 2026-12-11
 - Date: 2026-12-11
 - Needed by: Phase 3
 - Related: FR-GR-1 to FR-GR-3, FR-GR-5, FR-GT-3, FR-RN-3, FR-MCP-2, SR-1, SR-2, ADR-009

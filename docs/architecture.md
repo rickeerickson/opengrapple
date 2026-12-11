@@ -142,7 +142,7 @@ What changes from local mode:
 
 - **One API.** The CLI, the mobile/web client, and runners use one versioned API in both modes (FR-DP-2). In local mode it listens on a local socket, and in server mode on HTTPS over Tailscale. ADR-019 defines it.
 - **The event log is the record.** Every launch, spawn, grant, denial, and reported tool call is an append-only event with its node, time, and actor (FR-OB-1). The task graph, `grapple status`, and the client's views are built from the log (FR-OB-6). Events that come from a harness are marked as harness-reported. ADR-003 defines the model.
-- **Moving between modes.** Proposed in ADR-019: a person moves from local mode to server mode by exporting the event log and importing it into the server.
+- **Moving between modes.** Decided in ADR-019: a person moves from local mode to server mode by exporting the event log and importing it into the server.
 
 ## Node lifecycle
 
