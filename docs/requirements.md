@@ -2,7 +2,7 @@
 
 - Status: Draft
 - Updated: 2026-12-11
-- Related: [vision.md](vision.md), [plan.md](plan.md)
+- Related: [vision.md](vision.md), [plan.md](plan.md), [architecture.md](architecture.md)
 
 ## Conventions
 
