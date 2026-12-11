@@ -21,15 +21,16 @@ type Adapter interface {
 }
 
 type Capabilities struct {
+    TurnEnd       bool // reports when a turn ends
     TurnUsage     bool // reports usage per turn
-    SessionResume bool // can resume a session in a new sandbox
+    SessionResume bool // can resume its own session in a new sandbox
     ToolCallHook  bool // Grapple can decide each tool call
 }
 
 type StartSpec struct {
     Node    NodeRef
     Account AccountRef  // names the login or key; never carries the secret
-    Prompt  string
+    Prompt  string      // the task, or the handoff when a node resumes (ADR-017)
     Resume  *SessionRef // set only when SessionResume is declared
 }
 
@@ -43,8 +44,8 @@ type Session interface {
 - **The sandbox runs the harness.** A CLI adapter builds the command line, environment, and staged files, asks the sandbox to run them, and parses the output. A direct-API adapter runs its model loop in the runner and uses the sandbox only to run tools.
 - **Turn ends are explicit.** An adapter reports a turn end only when the harness reports one. A run that exits without one leaves its node `interrupted`, unless the node had already recorded a wait. That node stays `waiting`, including when Grapple stopped a harness that kept working after `wait` (FR-LC-6, FR-GR-10).
 - **Usage limits are typed.** An adapter that sees a usage or rate-limit error reports it as a typed event with the reset time when the harness gives one, so the scheduler can hold the account (FR-AC-2).
-- **Capabilities gate features.** Grapple admits a spawn or a wait only from a node whose adapter declares `SessionResume`. It builds budgets only from adapters that declare `TurnUsage`, and decision hooks only where an adapter declares `ToolCallHook`.
-- **Adapters.** Phase 3 builds a fake adapter (FR-HA-2), a Claude Code adapter that parses `stream-json` output (FR-HA-3), and a Codex adapter that parses `codex exec --json` output (FR-HA-5). Under Workcell, the Claude Code adapter declares no tool-call hook.
+- **Capabilities gate features.** Grapple admits a spawn or a wait only from a node whose adapter declares `TurnEnd`, because a resume starts from a recorded turn end and a handoff (ADR-017). It uses native resume only where an adapter declares `SessionResume`. It builds budgets only from adapters that declare `TurnUsage`, and decision hooks only where an adapter declares `ToolCallHook`.
+- **Adapters.** Phase 3 builds a fake adapter (FR-HA-2), a Claude Code adapter that parses `stream-json` output (FR-HA-3), and a Codex adapter that parses `codex exec --json` output (FR-HA-5). Under Workcell, neither adapter declares a tool-call hook or session resume (ADR-017).
 
 ## Alternatives considered
 
@@ -62,4 +63,4 @@ type Session interface {
 ## Open questions
 
 - How a tool-call hook would deliver decisions, if a sandbox ever allows one. Workcell offers no hook input today.
-- What a session reference contains, settled by ADR-017 question 9.
+- What a session reference contains, settled once a sandbox can keep session state apart from the login (ADR-017).

@@ -228,7 +228,7 @@ These P3 items have no phase yet. Each one needs a phase that shows the need.
 | 014 | Direct-API adapter | Proposed: a vendor agent SDK in a sidecar process, or a minimal Go loop | Later |
 | 015 | Phone gate channel | Decided: Signal through signal-cli on its own number, under the daemon's macOS user, for notices, stops, and low-risk approvals. A decision or command is a quote-reply with a single-use code from the pinned primary device, and re-pinning needs administrator authentication on the host. In local mode, high-risk grants go only to the host CLI, which signs with a Secure Enclave key that needs Touch ID for each use. | Phase 3 |
 | 016 | Run workspace and work import | Decided: a clone of a host-owned repo per run, on a new branch. Work leaves as a git bundle made inside the sandbox and is fetched into the host-owned repo. | Phase 3 |
-| 017 | Wait, resume, and durable execution | Proposed: answers the questions in Phase 1 | Phase 3 |
+| 017 | Wait, resume, and durable execution | Proposed: SQLite in the daemon for the event log and jobs. A resumed node starts a new session from a handoff Grapple records, because Workcell can't carry session state across launches. | Phase 3 |
 | 018 | Linux runner sandbox | Proposed: a Linux sandbox for runners, starting with the Azure VM deferred from the proof of concept | Phase 4 |
 | 019 | Deployment modes and API | Proposed: one Go codebase with a control plane and a runner. In local mode, one native daemon on the Mac runs both and serves a versioned API on a local socket. In server mode, the control plane runs as a container and serves the same API over Tailscale with HTTPS, and runners connect out to it. A local event log moves to a server by export and import. | Phase 3 |
 

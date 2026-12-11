@@ -14,7 +14,7 @@ When a node spawns a child, someone picks the child's harness, e.g. Claude Code 
 - **The parent proposes.** `spawn` takes an optional harness and model. If the parent gives none, Grapple uses the defaults.
 - **Policy approves or rejects.** In local mode, policy is a config file that lists the allowed harnesses, the allowed models for each, and the defaults. A proposal outside the list is rejected with a reason the agent can read, so it can propose again. Grapple doesn't quietly swap in another model.
 - **Every choice is recorded.** The spawn event records the proposal and the result. The model the harness reports using is recorded as harness-reported.
-- **Resume support decides who can spawn.** A child that will spawn or wait needs an adapter with `SessionResume` (ADR-013). The parent's request says whether the child may spawn, and Grapple rejects a harness that can't.
+- **Turn-end reporting decides who can spawn.** A child that will spawn or wait needs an adapter that declares `TurnEnd` (ADR-013), because a resume starts from a recorded turn end (ADR-017). The parent's request says whether the child may spawn, and Grapple rejects a harness that can't.
 - **Accounts follow the harness.** Each harness runs under its own account, with one login per sandbox (FR-RN-2) and that account's concurrency cap (FR-AC-1).
 
 ## Alternatives considered
