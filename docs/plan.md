@@ -47,7 +47,7 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - [architecture.md](architecture.md), with Mermaid diagrams for the parts and trust boundaries in local mode and in server mode, the node lifecycle, wait and resume, and the order of these phases.
 - **Deliverables.**
   - Every ADR the [decisions table](#decisions-to-record) needs by Phase 3, written up and accepted. That includes ADR-017, which answers the questions below, and ADR-019, which defines the API both modes serve.
-  - Answers to the Workcell fit questions below, each from a spike on a throwaway repo.
+  - Answers to the Workcell fit questions below. [workcell-fit.md](workcell-fit.md) answers each one from Workcell's source. Live spikes remain for questions 1, 2, 3, 6, and 8 and for session resume, each on a throwaway repo.
   - The local-mode STRIDE threat model (SR-5), with the Signal setup checklist (FR-GC-4).
 - **Workcell fit questions.**
   1. Can an MCP configuration staged through Workcell's `claude_mcp` input reach a stub Grapple endpoint on the host through an allowlisted `host:port`? The stub listens only on the Colima interface. Phase 3 graphs need this.
@@ -55,11 +55,13 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   3. Can two runs with different allowlists run at once, e.g. with a Colima profile per run? Workcell applies the allowlist to a whole Colima profile, and the last launch replaces the rules for every container in it.
   4. Can a run exclude Claude Code's web fetch and search tools, e.g. with `--tools` or `--disallowed-tools`, which Workcell allows?
   5. Can the sandbox write a git bundle to a mount the host reads?
-  6. Can Grapple read Workcell's planned launch settings through `workcell --inspect`, and does the launch summary report egress enforcement before the agent gets its first prompt?
+  6. Can Grapple read Workcell's planned launch settings before launch, and confirm egress enforcement before the agent gets its first prompt? From source, `--inspect` omits the egress settings, `--dry-run` prints them, and a detached session can hold the first prompt.
   7. Does Workcell's credential broker refuse requests to a brokered host that carry a different credential? This matters once runs use brokered credentials in Phase 4.
   8. Can Workcell and Grapple's Colima profile run under the gate service's macOS user, so the person's own processes can't enter a run's container or replace its firewall?
 - **When an answer is "no".**
-  - Questions 1, 4, 5, and 6 block Phase 3, because graphs, SR-9, work import, and FR-RN-5 depend on them. Each "no" needs a Workcell change, made in the Workcell repo, or a design change recorded in an ADR, before Phase 3 starts.
+  - Questions 1, 4, 5, and 6 block Phase 3, because graphs, SR-9, work import, and FR-RN-5 depend on them. Each "no" needs a Workcell change, made in the Workcell repo, or a design change recorded in an ADR, before Phase 3 starts. From source, question 1 is "no" on Workcell's default path, which blocks 3b.
+  - Session resume in a new sandbox is also "no" from source, because Workcell rebuilds the harness home at every launch. That blocks wait and resume as FR-EX-9 describes it, until ADR-017 picks a Workcell change or another design.
+  - Question 7 is "no", so Phase 4 needs a Workcell change before it brokers credentials.
   - On a "no" to question 3, Grapple runs one sandbox at a time (FR-RN-1).
   - On a "no" to question 8, the daemon stops runs through a helper running as the person, and the threat model records that the person's own processes can change a live run or block a stop.
 - **ADR-017 questions.** These come from the Codex review of an earlier revision of this plan.
@@ -240,6 +242,7 @@ These P3 items have no phase yet. Each one needs a phase that shows the need.
 | Provider terms limit subscription logins to the subscriber's own ordinary use. | Grapple on subscription logins can't be shared or hosted for others. | Keep both modes to the maintainer's own subscriptions. Hosted and shared use runs on API keys through direct-API adapters (FR-HA-4). Review each provider's terms before any hosted use. |
 | Anthropic resumes its paused change to how `claude -p` and Agent SDK use count against plans ([support article](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)). | Headless runs cost money or draw from separate credits. | Grapple runs Claude Code through Workcell's launcher, not the Agent SDK. Check the article at the start of each phase. |
 | signal-cli is an unofficial client, and Signal's [terms](https://signal.org/legal/) bar auto-messaging and creating accounts by automated means. | Signal bans the bot number, or a server change breaks signal-cli. | One bot messaging one person, with the number registered by hand. The host CLI keeps working when Signal doesn't. Pin signal-cli and update it on a schedule. |
+| Workcell rebuilds the harness home at every launch, keeps the login in the same writable tree as session state, and its egress proxy refuses the private address a host MCP endpoint would use ([workcell-fit.md](workcell-fit.md)). | Wait and resume, FR-EX-10, and per-node MCP can't work on Workcell as it is. | ADR-007 and ADR-017 choose between Workcell changes, proposed in the Workcell repo, and designs that avoid them. Phase 3a doesn't depend on either. |
 | Workcell launches only on Apple Silicon macOS. | Local mode can't run elsewhere, and other runners need their own sandbox. | Keep local mode on the Mac. ADR-018 designs a Linux sandbox in Phase 4. |
 | Two modes double what has to keep working. | Server-mode work breaks local mode. | One API and one event model for both (FR-DP-2), and the local-mode suite runs on every release (FR-DP-1). |
 | Mockups test what the person expects, not live runs. | Phase 2 misses problems that show only with real agents. | Phase 3 demos run the same flows with real agents, and the person updates the mockups and docs when a demo disagrees with them. |
