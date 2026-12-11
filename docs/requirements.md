@@ -223,7 +223,7 @@ The mobile/web client is the server-mode interface. Phase 2 mocks it up and test
 
 | ID | Requirement | Pri | Acceptance |
 | --- | --- | --- | --- |
-| SR-1 | Grapple treats any grant that adds an untrusted source, a secret beyond the harness login, or egress beyond the default scope as high-risk (FR-GT-7). Launch scope beyond the default scope counts as such a grant (FR-RN-3). ADR-009 defines which sources count as untrusted. | P0 | Property test over scope changes. Test: a launch with an extra egress host fails without a signed host approval. |
+| SR-1 | Grapple treats any grant that adds an untrusted source, a secret beyond the harness login, egress beyond the default scope, push or publish rights, or write access outside the node's clone as high-risk (FR-GT-7). Launch scope beyond the default scope counts as such a grant (FR-RN-3). ADR-009 defines which sources count as untrusted. | P0 | Property test over scope changes. Test: a launch with an extra egress host fails without a signed host approval. |
 | SR-2 | Grapple's per-run and per-node tokens are bound to one run or node and expire when it ends. | P0 | Tests: a token stops working after its run ends, and a token from one run is rejected for another. |
 | SR-3 | A node can't read events outside its scope. | P0 | MCP integration tests. |
 | SR-4 | Harnesses run as a non-root user inside the sandbox. | P0 | Sandbox test. |
