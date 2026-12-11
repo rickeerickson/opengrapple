@@ -79,7 +79,7 @@ Each finding rates the risk that remains after its mitigations, as Critical, Hig
 | TM-20 | Spoofing | Another Signal account sends a decision. | Grapple accepts only a quote-reply that carries its message's single-use code, under the pinned identity key (FR-GC-4). | None known. | Low | Mitigated |
 | TM-21 | Spoofing | An attacker takes over the approver's Signal account, e.g. through a SIM swap. | The approver's account has a registration lock. A key change stops the channel until the person re-pins on the host with administrator authentication (FR-GC-4, SR-8). | None known. | Low | Mitigated |
 | TM-22 | Spoofing | A linked device, e.g. Signal Desktop on another computer, sends a decision. | Grapple accepts only the primary device (FR-GC-4). | Signal's service vouches for device IDs. | Low | Mitigated |
-| TM-23 | Spoofing | Someone holding the unlocked phone approves gates or stops runs. | Signal approves only low-risk grants (FR-GT-7). The setup checklist turns on a screen lock. | Low-risk approvals and stops, until the person turns off the channel from the host. | Low | Mitigated |
+| TM-23 | Spoofing | Someone holding the unlocked phone approves gates or stops runs. | Signal approves only low-risk grants (FR-GT-7). The setup checklist turns on a screen lock. | Low-risk approvals and stops, until the person turns off the channel from the host (FR-GC-6). | Low | Mitigated |
 | TM-24 | Spoofing | An attacker who gets the bot's number sends fake gate messages to the approver. | The bot's number has a registration lock. The approver's Signal shows a safety-number change, and replies go to the attacker, not to Grapple. | The approver could act on a fake notice outside Grapple. | Low | Mitigated |
 | TM-25 | Tampering | Agent text in a notice misleads the approver, e.g. with bidirectional characters or a fake grant line. | Grapple separates its own text from agent text, never truncates its own, and cleans and cuts agent text (FR-GC-5). | None known. | Low | Mitigated |
 | TM-26 | Tampering | A reply is replayed or arrives late. | Codes are single-use and bind to one pending gate or live run (FR-GC-3). Decisions bind to the request digest and scope version (ADR-017). | None known. | Low | Mitigated |
@@ -99,7 +99,6 @@ Each finding rates the risk that remains after its mitigations, as Critical, Hig
 - **TM-12 (High).** Run the fit question 4 spike. If Claude Code keeps either tool, Phase 3 needs another way to exclude it, e.g. a Workcell change to the managed settings, before any run.
 - **TM-13 (Medium).** Run the fit question 6 spike. It confirms the after-launch check.
 - **TM-18 (Medium).** Run the fit question 8 spike. A "no" lowers SR-8 for the sandbox runtime, not for the gate service.
-- **Requirement gap (Low).** Step 9 of the checklist needs a host CLI command that turns off the Signal channel. No requirement covers it yet.
 
 ## Signal setup checklist
 
@@ -113,4 +112,4 @@ Phase 3 builds Grapple's Signal setup. It follows these steps (FR-GC-4).
 6. Setup sends a test message with a code. A quote-reply from the phone must be accepted. Each of these must be rejected: a reply from a linked device, a reply without the quote, and the same code sent twice.
 7. On the phone, review linked devices and remove any you don't recognize.
 8. After a new phone or a Signal reinstall, the key changes, and the channel accepts nothing until setup reruns on the host with administrator authentication.
-9. If the phone is lost, turn off the Signal channel from the host CLI, stop live runs, and re-pin after recovering the account.
+9. If the phone is lost, turn off the Signal channel from the host CLI (FR-GC-6), stop live runs, and re-pin after recovering the account.
