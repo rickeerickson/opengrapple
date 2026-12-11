@@ -45,7 +45,7 @@ type Session interface {
 - **Turn ends are explicit.** An adapter reports a turn end only when the harness reports one. A run that exits without one leaves its node `interrupted`, unless the node had already recorded a wait. That node stays `waiting`, including when Grapple stopped a harness that kept working after `wait` (FR-LC-6, FR-GR-10).
 - **Usage limits are typed.** An adapter that sees a usage or rate-limit error reports it as a typed event with the reset time when the harness gives one, so the scheduler can hold the account (FR-AC-2).
 - **Capabilities gate features.** Grapple admits a spawn or a wait only from a node whose adapter declares `TurnEnd`, because a resume starts from a recorded turn end and a handoff (ADR-017). It uses native resume only where an adapter declares `SessionResume`. It builds budgets only from adapters that declare `TurnUsage`, and decision hooks only where an adapter declares `ToolCallHook`.
-- **Adapters.** Phase 3 builds a fake adapter (FR-HA-2), a Claude Code adapter that parses `stream-json` output (FR-HA-3), and a Codex adapter that parses `codex exec --json` output (FR-HA-5). Under Workcell, neither adapter declares a tool-call hook or session resume (ADR-017).
+- **Adapters.** Phase 3 builds a fake adapter (FR-HA-2), a Claude Code adapter that parses `stream-json` output (FR-HA-3), and a Codex adapter that parses `codex exec --json` output (FR-HA-5). Under Workcell, neither adapter declares a tool-call hook. Neither declares session resume until the Workcell change in ADR-017 lands.
 
 ## Alternatives considered
 

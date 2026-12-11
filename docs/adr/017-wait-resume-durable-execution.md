@@ -20,7 +20,11 @@ The Workcell fit answers change the premise. Workcell rebuilds the harness home 
 - **Timers.** Deadlines live in the store, and the scheduler wakes at the next one.
 - **Server mode.** The store sits behind an interface. Phase 4 decides whether a server-mode control plane keeps SQLite or moves to Postgres.
 
-### Handoff resume (questions 9 and 11)
+### Resume: handoff first, native when Workcell allows (questions 9 and 11)
+
+The maintainer chose this hybrid on 2026-12-11. Phase 3b builds handoff resume for every adapter that reports turn ends. Grapple proposes a Workcell change for native resume at the same time, and turns native resume on when the change lands. Handoff stays as the fallback.
+
+#### Handoff resume
 
 A resumed node starts a new harness session. It gets only what Grapple recorded:
 
@@ -34,7 +38,23 @@ A resumed node starts a new harness session. It gets only what Grapple recorded:
 
 Nothing from the earlier sandbox's harness home carries over: no transcript, no session files, and no settings. The checkpoint is the node's own output, so it keeps the node's trust label and reaches the new session as data, not as Grapple's instructions. Grapple keeps the raw stream of every turn (ADR-003), so the person can read the full history, but it isn't fed back to the agent.
 
-Native resume returns as an optional adapter capability once a sandbox keeps session state apart from the login and Grapple can check that state before a resume. Grapple uses it where an adapter declares it (ADR-013).
+#### Native resume
+
+An adapter declares `SessionResume` (ADR-013) once its sandbox can carry the harness's transcript to a new sandbox. The resumed session keeps its conversation, and Grapple adds the blocker outcomes as a new message.
+
+**The Workcell change Grapple proposes.** It would go to the Workcell repo, under that repo's own rules.
+
+- At session end, Workcell exports only that session's transcript: Claude Code's `~/.claude/projects/<project>/<session>.jsonl`, or Codex's rollout file. It never exports credentials, settings, hooks, plugins, MCP configuration, or anything else from the harness home.
+- The export lands in a host store owned by the daemon's user, kept per node. The host treats each file as agent-written input, like the git bundle: regular files only, no links, a size limit, and fixed names (TM-3).
+- A later launch can stage one transcript back in, at a path apart from the staged login, so FR-EX-10 holds.
+
+**Grapple's checks before it stages a transcript back in.**
+
+- Every user and assistant message in the transcript matches, in order, an event Grapple recorded from that session's stream, and the transcript holds no user message Grapple didn't send.
+- The node carries no untrusted label (ADR-009). Otherwise a node could turn untrusted text into a fake user message that its resumed session trusts.
+- The harness version is the one that wrote the transcript.
+
+If any check fails, if the export is missing or incomplete, or if the adapter doesn't declare `SessionResume`, the node resumes from a handoff, and the event log records why.
 
 ### Ending a turn the agent won't end (question 2)
 
@@ -46,11 +66,11 @@ Native resume returns as an optional adapter capability once a sandbox keeps ses
 
 1. `node.waiting` is appended with the checkpoint and the blockers.
 2. The turn ends, or Grapple stops the sandbox.
-3. `run.exited` is appended once Docker reports the run's containers gone.
+3. `run.exited` is appended once Docker reports the run's containers gone. Where native resume is on, the event carries the digest of the exported transcript.
 4. Blockers resolve in any order.
 5. A resume job is queued once the wait is recorded, the run has exited, and every blocker has resolved (FR-GR-11).
 
-There is no session-state flush to order, because nothing from the session survives.
+A handoff needs nothing from the session. A missing or incomplete transcript, e.g. after a crash, sends the node to a handoff.
 
 ### Launches that survive a crash (question 4)
 
@@ -88,25 +108,31 @@ A node is stopped when Docker reports its run's container and that run's egress 
 ## Alternatives considered
 
 - **Temporal.** It lost because it is another service to install and run beside the daemon (NFR-5), its history doesn't replace Grapple's own log (ADR-003), and Grapple's state machine needs little of its retry and timer machinery.
-- **Native resume through a Workcell change that keeps session state apart from the login.** This lost for Phase 3. It depends on an upstream change. The session files are the harness's internal format, which the node can edit during its own turn, so Grapple would have to check a format it doesn't own. In Phase 4 they would also have to move between hosts. It remains the path to native resume later.
+- **Native resume only.** This lost because Phase 3b would wait on a change in another maintainer's repo, and Grapple needs handoff resume anyway when a transcript fails its checks.
+- **Handoff only.** This lost because agents would lose their working context at every wait, even after Workcell can carry transcripts safely.
 - **Keeping the sandbox alive during a wait.** This lost because it holds a VM and an account slot, keeps a node token live, and can't apply a scope narrowed during the wait, all against FR-EX-9.
 - **Rebuilding a session file from the recorded stream.** This lost because the session format is undocumented and changes between harness versions.
 
 ## Consequences
 
-- An agent loses its working context across a wait, and a long-running coordinator may re-read files after each one. That cost shows up in usage. Agent instructions tell nodes to write a checkpoint a new session can act on.
-- Resume works the same for every adapter that reports turn ends, so session resume no longer gates spawn and wait. ADR-013 and ADR-008 change to match.
-- Moving a waiting node to another runner in Phase 4 needs only its clone.
-- FR-EX-10's risk goes away, because no session state crosses sandboxes.
+- Until native resume lands, and whenever a check fails, an agent loses its working context across a wait, and a long-running coordinator may re-read files after each one. That cost shows up in usage. Agent instructions tell nodes to write a checkpoint a new session can act on.
+- Every resume is a new launch, which took 25 to 34 seconds in the fit question 4 spike.
+- Resume works for every adapter that reports turn ends, so session resume no longer gates spawn and wait. ADR-013 and ADR-008 change to match.
+- Moving a waiting node to another runner in Phase 4 needs its clone, plus its transcript where native resume is on.
+- FR-EX-10 holds. Under handoff, nothing crosses sandboxes. Under native resume, only a checked transcript crosses, apart from the login and settings.
+- The transcript store holds every file an agent read. It belongs to the daemon's user, and the retention rule in ADR-003 covers it.
 
 ## Changes to other documents if accepted
 
-- **FR-EX-10.** "Grapple treats harness session state as untrusted. No session state passes from one sandbox to the next unless a sandbox keeps it apart from the login and Grapple checks it first."
-- **FR-HA-3 and FR-HA-5.** Under Workcell, the Claude Code and Codex adapters don't declare session resume.
-- **Vision.** In the adapter capability table, session resume is needed to keep the conversation across a wait, not for spawn and wait. The walkthrough and "How it works" say Grapple resumes the node, not the session.
-- **Architecture.** The last step of the wait and resume diagram starts a new session from the handoff.
+- **FR-EX-10.** "Grapple treats harness session state as untrusted. Only a node's transcript passes from one sandbox to the next, apart from its login and settings, and only after Grapple checks it against the recorded stream. Otherwise nothing passes."
+- **FR-HA-3 and FR-HA-5.** The Claude Code and Codex adapters declare session resume only where the sandbox exports and restages transcripts.
+- **New requirement.** Handoff resume, with a test that a node resumes from a handoff when its transcript fails a check.
+- **Vision.** In the adapter capability table, session resume keeps the conversation across a wait, and isn't needed for spawn and wait. The walkthrough and "How it works" say Grapple resumes the node, natively or from a handoff.
+- **Architecture.** The last step of the wait and resume diagram resumes the session or starts one from the handoff.
 
 ## Open questions
+
+- Whether Workcell's maintainer accepts the transcript export, and in what shape.
 
 - How recovery finds stray launchers if fit question 8 rules out a separate macOS user for the daemon.
 
