@@ -218,7 +218,7 @@ These P3 items have no phase yet. Each one needs a phase that shows the need.
 | 004 | Local process model | Decided: a local daemon (`grapple serve`) under a separate macOS user holds the gate service, signal-cli, and the default scope, and runs Workcell and Grapple's Colima profile if fit question 8 allows. The CLI talks to it. | Phase 3 |
 | 005 | Sandbox backend | Decided: Workcell strict mode on the Mac, behind a backend interface, with a Linux sandbox added in Phase 4 (ADR-018) | Phase 3 |
 | 006 | Credential broker | Proposed: brokered OAuth logins and API keys, through Workcell's broker or Warden, with changes made in their repos | Phase 4 |
-| 007 | Claude Code integration | Proposed: runs go through Workcell's launcher, in prompt mode with Remote Control when the person wants phone prompts. Nodes reach Grapple's MCP server through `claude_mcp` and resume with `--resume`. | Phase 3 |
+| 007 | Claude Code integration | Proposed: each run is a headless foreground Workcell launch with stream-json output, checked by `--dry-run` before launch and by the session record after. Nodes reach Grapple's MCP server through `claude_mcp` and a Workcell change that lets the proxy reach one declared host port. | Phase 3 |
 | 008 | Who picks a child's harness and model | Proposed: the parent proposes, and policy approves or overrides | Phase 3 |
 | 009 | Trust labels and the trifecta rule | Proposed: the default scope, which sources count as untrusted, and which grants SR-1 marks high-risk. Web content, issue and PR text from other people, package registries, and output from a node that read any of them count as untrusted. | Phase 3 |
 | 010 | Mobile/web client | Proposed: a PWA over Tailscale, confirmed or changed by the Phase 2 tests | Phase 5 |
