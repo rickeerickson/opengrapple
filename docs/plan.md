@@ -63,7 +63,7 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   8. Can Workcell and Grapple's Colima profile run under the gate service's macOS user, so the person's own processes can't enter a run's container or replace its firewall?
 - **When an answer is "no".**
   - Questions 1, 4, 5, and 6 block Phase 3, because graphs, SR-9, work import, and FR-RN-5 depend on them. Each "no" needs a Workcell change, made in the Workcell repo, or a design change recorded in an ADR, before Phase 3 starts. From source, question 1 is "no" on Workcell's default path, which blocks 3b. Proposed ADR-007 asks Workcell for a declared host service, with a file relay as the fallback.
-  - Session resume in a new sandbox is also "no" from source, because Workcell rebuilds the harness home at every launch. Proposed ADR-017 resumes a node from a handoff instead, which needs no Workcell change.
+  - Session resume in a new sandbox is also "no" from source, because Workcell rebuilds the harness home at every launch. Proposed ADR-017 resumes a node from a handoff first, which needs no Workcell change, and natively once a proposed Workcell change exports transcripts.
   - Question 7 is "no", so Phase 4 needs a Workcell change before it brokers credentials.
   - On a "no" to question 3, Grapple runs one sandbox at a time (FR-RN-1).
   - On a "no" to question 8, the daemon stops runs through a helper running as the person, and the threat model records that the person's own processes can change a live run or block a stop.
@@ -231,7 +231,7 @@ These P3 items have no phase yet. Each one needs a phase that shows the need.
 | 014 | Direct-API adapter | Proposed: a vendor agent SDK in a sidecar process, or a minimal Go loop | Later |
 | 015 | Phone gate channel | Decided: Signal through signal-cli on its own number, under the daemon's macOS user, for notices, stops, and low-risk approvals. A decision or command is a quote-reply with a single-use code from the pinned primary device, and re-pinning needs administrator authentication on the host. In local mode, high-risk grants go only to the host CLI, which signs with a Secure Enclave key that needs Touch ID for each use. | Phase 3 |
 | 016 | Run workspace and work import | Decided: a clone of a host-owned repo per run, on a new branch. Work leaves as a git bundle made inside the sandbox and is fetched into the host-owned repo. | Phase 3 |
-| 017 | Wait, resume, and durable execution | Proposed: SQLite in the daemon for the event log and jobs. A resumed node starts a new session from a handoff Grapple records, because Workcell can't carry session state across launches. | Phase 3 |
+| 017 | Wait, resume, and durable execution | Proposed: SQLite in the daemon for the event log and jobs. A resumed node starts from a handoff Grapple records, and resumes its own session once a proposed Workcell change exports transcripts apart from the login. | Phase 3 |
 | 018 | Linux runner sandbox | Proposed: a Linux sandbox for runners, starting with the Azure VM deferred from the proof of concept | Phase 4 |
 | 019 | Deployment modes and API | Proposed: one Go codebase with a control plane and a runner. In local mode, one native daemon on the Mac runs both and serves a versioned API on a local socket. In server mode, the control plane runs as a container and serves the same API over Tailscale with HTTPS, and runners connect out to it. A local event log moves to a server by export and import. | Phase 3 |
 
