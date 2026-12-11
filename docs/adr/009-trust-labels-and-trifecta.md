@@ -17,7 +17,7 @@ Simon Willison's [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-let
   - Workcell's provider endpoints for that harness;
   - for a node, Grapple's MCP endpoint.
 
-  Nothing else is in it: no web, no package registries, and no other repos.
+  Nothing else is in it: no web, no package registries, and no other repos. The login, the provider endpoints, and the MCP endpoint form the harness base, which comes from policy for the node's harness, not from its parent (ADR-002).
 - **Trusted sources.** These are the person's prompts, Grapple's own messages, and the repos the person lists as their own in Grapple's config.
 - **Untrusted sources.**
   - Web content, from fetch, search, or a browser.
