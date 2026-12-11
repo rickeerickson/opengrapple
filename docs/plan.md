@@ -45,10 +45,13 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - A GitHub Actions workflow that runs the gate with pinned tool versions.
   - An ADR template and index under `docs/adr/`.
   - [architecture.md](architecture.md), with Mermaid diagrams for the parts and trust boundaries in local mode and in server mode, the node lifecycle, wait and resume, and the order of these phases.
+  - ADRs 001, 004, 005, 015, and 016, accepted. ADRs 002, 003, 007, 008, 009, 013, 017, and 019, proposed and waiting for the maintainer's acceptance.
+  - [workcell-fit.md](workcell-fit.md), answering each fit question from Workcell's source.
+  - [threat-model.md](threat-model.md), the local-mode STRIDE model with the Signal setup checklist, in draft. TM-12 is open at High until the fit question 4 spike.
 - **Deliverables.**
   - Every ADR the [decisions table](#decisions-to-record) needs by Phase 3, written up and accepted. That includes ADR-017, which answers the questions below, and ADR-019, which defines the API both modes serve.
   - Answers to the Workcell fit questions below. [workcell-fit.md](workcell-fit.md) answers each one from Workcell's source. Live spikes remain for questions 1, 2, 3, 6, and 8 and for session resume, each on a throwaway repo.
-  - The local-mode STRIDE threat model (SR-5), with the Signal setup checklist (FR-GC-4).
+  - The local-mode STRIDE threat model (SR-5), with the Signal setup checklist (FR-GC-4), reviewed with no open Critical or High finding.
 - **Workcell fit questions.**
   1. Can an MCP configuration staged through Workcell's `claude_mcp` input reach a stub Grapple endpoint on the host through an allowlisted `host:port`? The stub listens only on the Colima interface. Phase 3 graphs need this.
   2. Does Remote Control work inside Workcell with `--agent-autonomy prompt`, and what egress does it need?
@@ -59,8 +62,8 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   7. Does Workcell's credential broker refuse requests to a brokered host that carry a different credential? This matters once runs use brokered credentials in Phase 4.
   8. Can Workcell and Grapple's Colima profile run under the gate service's macOS user, so the person's own processes can't enter a run's container or replace its firewall?
 - **When an answer is "no".**
-  - Questions 1, 4, 5, and 6 block Phase 3, because graphs, SR-9, work import, and FR-RN-5 depend on them. Each "no" needs a Workcell change, made in the Workcell repo, or a design change recorded in an ADR, before Phase 3 starts. From source, question 1 is "no" on Workcell's default path, which blocks 3b.
-  - Session resume in a new sandbox is also "no" from source, because Workcell rebuilds the harness home at every launch. That blocks wait and resume as FR-EX-9 describes it, until ADR-017 picks a Workcell change or another design.
+  - Questions 1, 4, 5, and 6 block Phase 3, because graphs, SR-9, work import, and FR-RN-5 depend on them. Each "no" needs a Workcell change, made in the Workcell repo, or a design change recorded in an ADR, before Phase 3 starts. From source, question 1 is "no" on Workcell's default path, which blocks 3b. Proposed ADR-007 asks Workcell for a declared host service, with a file relay as the fallback.
+  - Session resume in a new sandbox is also "no" from source, because Workcell rebuilds the harness home at every launch. Proposed ADR-017 resumes a node from a handoff instead, which needs no Workcell change.
   - Question 7 is "no", so Phase 4 needs a Workcell change before it brokers credentials.
   - On a "no" to question 3, Grapple runs one sandbox at a time (FR-RN-1).
   - On a "no" to question 8, the daemon stops runs through a helper running as the person, and the threat model records that the person's own processes can change a live run or block a stop.
