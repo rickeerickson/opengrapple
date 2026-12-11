@@ -24,10 +24,11 @@ written yet.
 ## Commands
 
 ```bash
-./build_and_test.sh                         # full gate: gofmt, go vet, golangci-lint, go test -race, shellcheck, markdownlint
+./build_and_test.sh                         # full gate: gofmt, go vet, golangci-lint, go test -race, gate tests, shellcheck, markdownlint
 ./build_and_test.sh --no-auto-fix           # skip the markdownlint --fix pass
 ./build_and_test.sh --list                  # list the files the gate checks
 go test -race -run TestRun ./cmd/grapple    # single test
+bash tests/gate_test.sh                     # tests for the gate's file discovery
 go run ./cmd/grapple version
 ```
 
@@ -38,6 +39,9 @@ go run ./cmd/grapple version
   for success and 2 for usage errors.
 - Library code goes under `internal/` until a package is meant for outside
   importers.
+- `tests/gate_test.sh`: tests for `build_and_test.sh`. They source the gate
+  in scratch git repos and run one check at a time. The gate must refuse to
+  run outside a git work tree, since it finds files with `git ls-files`.
 
 ## Conventions
 

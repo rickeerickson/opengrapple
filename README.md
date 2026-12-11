@@ -18,7 +18,7 @@ grapple version
 ## Build and test
 
 ```bash
-./build_and_test.sh                 # gofmt, go vet, golangci-lint, go test -race, shellcheck, markdownlint
+./build_and_test.sh                 # gofmt, go vet, golangci-lint, go test -race, gate tests, shellcheck, markdownlint
 ./build_and_test.sh --no-auto-fix   # same gate without the markdownlint --fix pass
 go run ./cmd/grapple version
 ```
