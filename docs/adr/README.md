@@ -21,6 +21,8 @@ Each ADR records one decision, the options it beat, and what follows from it. Th
 | [003](003-event-model.md) | Event model | Proposed |
 | [004](004-local-process-model.md) | Local process model | Accepted |
 | [005](005-sandbox-backend.md) | Sandbox backend | Accepted |
+| [008](008-child-harness-and-model.md) | Who picks a child's harness and model | Proposed |
+| [013](013-runtime-interface.md) | Runtime interface | Proposed |
 | [015](015-phone-gate-channel.md) | Phone gate channel | Accepted |
 | [016](016-run-workspace-and-work-import.md) | Run workspace and work import | Accepted |
 | [019](019-deployment-modes-and-api.md) | Deployment modes and API | Proposed |
