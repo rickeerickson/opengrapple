@@ -1,6 +1,6 @@
 # ADR-008: Who picks a child's harness and model
 
-- Status: Proposed
+- Status: Accepted by the maintainer on 2026-12-11
 - Date: 2026-12-11
 - Needed by: Phase 3
 - Related: FR-GR-2, FR-GR-3, FR-HA-1, FR-AC-1, FR-TN-5, ADR-013

@@ -1,6 +1,6 @@
 # ADR-013: Runtime interface
 
-- Status: Proposed
+- Status: Accepted by the maintainer on 2026-12-11
 - Date: 2026-12-11
 - Needed by: Phase 3
 - Related: FR-HA-1 to FR-HA-7, FR-EX-3, FR-AC-2, FR-LC-6, FR-OB-1, ADR-003, ADR-005, ADR-017, [vision adapter capabilities](../vision.md#adapter-capabilities)

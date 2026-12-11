@@ -198,14 +198,14 @@ The proof of concept is plan Phase 3, local mode. Phases 1 and 2 design it and t
 
 ## Open questions
 
-Each question has a proposed default. [plan.md](plan.md) lists the ADR and the phase that settles each one.
+Each question has a proposed default, or the decision where an ADR has settled it. [plan.md](plan.md) lists the ADR and the phase for each one.
 
 1. **First user.** A solo developer, already decided. Tenant fields arrive with Phase 3 storage.
 2. **Sandbox and broker.** Local mode uses Workcell. Still open is whether Workcell or Warden brokers OAuth logins in Phase 4 (ADR-006).
 3. **Graph lifetime.** Proposed: one task graph per goal. A knowledge graph only if a phase shows the need.
-4. **Child harness and model choice.** Proposed: the parent proposes a harness and model, and policy approves or overrides.
+4. **Child harness and model choice.** Decided in ADR-008: the parent proposes a harness and model, and policy approves or rejects with a reason.
 5. **Mobile/web client.** Proposed: a PWA over Tailscale. ADR-010 settles its form from the Phase 2 mockup tests.
 6. **Remote runners.** Proposed: Phase 4 designs the runner endpoint, node placement, and a sandbox for Linux hosts together (ADR-018).
 7. **Direct-API adapter.** Grapple is written in Go, and the vendor agent SDKs are Python and TypeScript. Proposed: when hosted use needs API keys, choose between an SDK in a sidecar process and a minimal Go loop.
-8. **Deployment modes.** Proposed: one Go codebase with a control plane and a runner. In local mode, one native daemon runs both and serves the API on a local socket. In server mode, the control plane runs as a container and serves the same API over Tailscale with HTTPS (ADR-019).
-9. **Moving between modes.** Proposed: a person moves from local mode to server mode by exporting the event log and importing it into the server, with no other migration (ADR-019).
+8. **Deployment modes.** Decided in ADR-019: one `grapple` binary with a control plane and a runner. In local mode, one native daemon runs both and serves the API on a local socket. In server mode, the control plane runs as a container and serves the same API over Tailscale with HTTPS (ADR-019).
+9. **Moving between modes.** Decided in ADR-019: a person moves from local mode to server mode by exporting the event log and importing it into the server, with no other migration (ADR-019).

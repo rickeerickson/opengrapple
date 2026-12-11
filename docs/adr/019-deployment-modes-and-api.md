@@ -1,6 +1,6 @@
 # ADR-019: Deployment modes and API
 
-- Status: Proposed
+- Status: Accepted by the maintainer on 2026-12-11
 - Date: 2026-12-11
 - Needed by: Phase 3
 - Related: FR-DP-1 to FR-DP-4, FR-EX-4, FR-TN-2, FR-OB-3, FR-MB-8, FR-CLI-3, FR-CLI-7, NFR-5, NFR-9, ADR-003, ADR-004, [architecture.md](../architecture.md)

@@ -1,6 +1,6 @@
 # ADR-003: Event model
 
-- Status: Proposed
+- Status: Accepted by the maintainer on 2026-12-11
 - Date: 2026-12-11
 - Needed by: Phase 3
 - Related: FR-OB-1, FR-OB-2, FR-OB-6, FR-RN-4, FR-AC-3, FR-LC-1, NFR-2, NFR-7, FR-DP-2, ADR-017, ADR-019
