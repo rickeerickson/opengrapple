@@ -1,6 +1,6 @@
 # ADR-007: Claude Code integration
 
-- Status: Proposed
+- Status: Accepted by the maintainer on 2026-12-11
 - Date: 2026-12-11
 - Needed by: Phase 3
 - Related: FR-RN-1, FR-RN-2, FR-RN-5, FR-HA-3, FR-MCP-1, FR-AC-2, SR-9, ADR-005, ADR-009, ADR-013, ADR-017, [workcell-fit.md](../workcell-fit.md)
