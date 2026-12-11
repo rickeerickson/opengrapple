@@ -18,7 +18,9 @@ Each ADR records one decision, the options it beat, and what follows from it. Th
 | ADR | Title | Status |
 | --- | --- | --- |
 | [001](001-first-user-and-tenancy.md) | First user and when tenancy ships | Accepted |
+| [003](003-event-model.md) | Event model | Proposed |
 | [004](004-local-process-model.md) | Local process model | Accepted |
 | [005](005-sandbox-backend.md) | Sandbox backend | Accepted |
 | [015](015-phone-gate-channel.md) | Phone gate channel | Accepted |
 | [016](016-run-workspace-and-work-import.md) | Run workspace and work import | Accepted |
+| [019](019-deployment-modes-and-api.md) | Deployment modes and API | Proposed |
