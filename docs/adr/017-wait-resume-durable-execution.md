@@ -50,7 +50,10 @@ An adapter declares `SessionResume` (ADR-013) once its sandbox can carry the har
 
 **Grapple's checks before it stages a transcript back in.**
 
-- Every user and assistant message in the transcript matches, in order, an event Grapple recorded from that session's stream, and the transcript holds no user message Grapple didn't send.
+- The transcript matches, in order, what Grapple recorded from that session's stream. The adapter does the matching, because harnesses store messages differently. Claude Code, for example, stores tool results as user-role messages.
+  - Each prompt, i.e. a user message a person or Grapple wrote, matches a prompt or handoff Grapple sent. A prompt Grapple didn't send fails the check.
+  - Each tool result matches a tool result in the recorded stream, including the result of the `wait` call.
+  - Each assistant message matches an assistant event in the recorded stream.
 - The node carries no untrusted label (ADR-009). Otherwise a node could turn untrusted text into a fake user message that its resumed session trusts.
 - The harness version is the one that wrote the transcript.
 
