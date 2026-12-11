@@ -43,8 +43,8 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - Vision, requirements, and this plan, in draft.
   - Gate fixes for false passes outside a work tree and on unusual file names, with gate tests (PR #3).
   - A GitHub Actions workflow that runs the gate with pinned tool versions.
+  - An ADR template and index under `docs/adr/`.
 - **Deliverables.**
-  - An ADR template under `docs/adr/`.
   - `docs/architecture.md`, with Mermaid diagrams for the components and trust boundaries in local mode and in server mode, the node lifecycle, wait and resume, and the order of these phases.
   - Every ADR the [decisions table](#decisions-to-record) needs by Phase 3, written up and accepted. That includes ADR-017, which answers the questions below, and ADR-019, which defines the API both modes serve.
   - Answers to the Workcell fit questions below, each from a spike on a throwaway repo.

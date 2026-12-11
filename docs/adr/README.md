@@ -1,0 +1,19 @@
+# Architecture decision records
+
+Each ADR records one decision, the options it beat, and what follows from it. The [decisions table](../plan.md#decisions-to-record) in the plan lists every ADR Grapple expects to need and the phase that needs it.
+
+## Conventions
+
+- **Numbering.** Use the three-digit number from the plan's decisions table. A new decision gets the next free number in that table first, so the table and this folder always agree.
+- **Files.** `NNN-short-title.md`, copied from [template.md](template.md).
+- **Status.**
+  - Proposed: written and reviewed, but not accepted yet.
+  - Accepted: the maintainer agreed to it. Only the maintainer accepts an ADR.
+  - Superseded: a later ADR replaced it. The status names that ADR.
+  - Withdrawn: the decision was dropped. The status gives the reason.
+- **Changes.** An accepted ADR changes only through a new ADR that supersedes it, except for typos and broken links. When a decision changes a requirement or the plan, update them in the same PR.
+
+## Index
+
+| ADR | Title | Status |
+| --- | --- | --- |
