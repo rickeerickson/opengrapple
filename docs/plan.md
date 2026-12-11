@@ -120,7 +120,7 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - Fault-injection tests: a run doesn't start, or stops at once, when Workcell reports the proxy off, the firewall not applied, a writable container, another Colima profile, or a launch scope other than the run's.
   - Signal latency is measured, and NFR-3's target is set from it.
   - Demo: a Claude run sends Signal notices, a quote-reply stops a later run, `grapple import` lists flagged files, and a Codex run reviews the imported branch.
-- **Requirements.** FR-RN-1 to FR-RN-6, FR-DP-1, FR-DP-2, FR-AC-3, FR-GC-1, FR-GC-3 to FR-GC-5, FR-EX-1, FR-EX-2, FR-EX-7, FR-EX-8, FR-CLI-1, FR-CLI-2, FR-CLI-4, FR-CLI-5, FR-CLI-7, FR-CLI-8, NFR-1, NFR-3, NFR-5, NFR-6, SR-1, SR-4, SR-5, SR-8, SR-9.
+- **Requirements.** FR-RN-1 to FR-RN-6, FR-DP-1, FR-DP-2, FR-AC-3, FR-GC-1, FR-GC-3 to FR-GC-6, FR-EX-1, FR-EX-2, FR-EX-7, FR-EX-8, FR-CLI-1, FR-CLI-2, FR-CLI-4, FR-CLI-5, FR-CLI-7, FR-CLI-8, NFR-1, NFR-3, NFR-5, NFR-6, SR-1, SR-4, SR-5, SR-8, SR-9.
 
 ### 3b. Graph
 
