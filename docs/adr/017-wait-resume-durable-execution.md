@@ -30,6 +30,8 @@ A resumed node starts a new harness session. It gets only what Grapple recorded:
 - its clone, at the same host path, with a note that the clone may hold changes made after the checkpoint;
 - a new node token.
 
+**Waits Grapple creates.** A usage or rate limit moves a node to `waiting` without a `wait` call (FR-AC-2), so the node wrote no checkpoint. Grapple stops its run if the CLI hasn't exited. The node's one blocker is the account hold, and it resumes when the hold lifts. Its handoff has a digest in place of the checkpoint. Grapple builds the digest from the stopped session's recorded stream: the last assistant message, and the files its tool calls reported changing. Like a retry (FR-LC-5), the handoff says the earlier session may have changed the clone.
+
 Nothing from the earlier sandbox's harness home carries over: no transcript, no session files, and no settings. The checkpoint is the node's own output, so it keeps the node's trust label and reaches the new session as data, not as Grapple's instructions. Grapple keeps the raw stream of every turn (ADR-003), so the person can read the full history, but it isn't fed back to the agent.
 
 Native resume returns as an optional adapter capability once a sandbox keeps session state apart from the login and Grapple can check that state before a resume. Grapple uses it where an adapter declares it (ADR-013).
@@ -53,8 +55,12 @@ There is no session-state flush to order, because nothing from the session survi
 ### Launches that survive a crash (question 4)
 
 - Grapple appends `run.launching` before it calls Workcell and `run.started` after.
-- Every Colima profile under the daemon's macOS user belongs to Grapple (ADR-004). On restart, before scheduling anything, Grapple stops every container in those profiles and records each exit. That covers the window between launch and the launch record.
-- Running nodes then move to `interrupted`, and nodes with a recorded wait stay `waiting` (FR-LC-6).
+- A launcher from before a crash can still be running, and it could create a container after a sweep of existing ones. So recovery fences launches before it schedules anything (FR-GR-12):
+  1. The new daemon takes its single-instance lock.
+  2. It ends every process the daemon's macOS user runs, other than itself and the Colima VMs. That user runs only Grapple (ADR-004), so this ends any launcher from before the crash, and with it any further Docker request.
+  3. It stops each of Grapple's Colima profiles. Stopping a VM ends every container in it, including one created by a request that was still in flight.
+  4. It confirms through Colima that every profile has stopped, then records each run's exit.
+- Running nodes then move to `interrupted`, and nodes with a recorded wait stay `waiting` (FR-LC-6). A crash costs a VM restart for each profile on the next launch.
 
 ### When a node counts as stopped (question 5)
 
@@ -101,6 +107,8 @@ A node is stopped when Docker reports its run's container and that run's egress 
 - **Architecture.** The last step of the wait and resume diagram starts a new session from the handoff.
 
 ## Open questions
+
+- How recovery finds stray launchers if fit question 8 rules out a separate macOS user for the daemon.
 
 - Whether the handoff should also include a digest Grapple builds from the node's earlier turns, e.g. files changed and tool calls made. Phase 3b decides from use.
 - The grace period before Grapple stops an agent that keeps working after `wait`. Phase 3b sets it from the demo.
