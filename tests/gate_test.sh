@@ -67,6 +67,31 @@ test_outside_work_tree() {
     fi
 }
 
+# A bare repo, or a .git directory, has no work tree. rev-parse exits 0 there,
+# so the guard has to read its output.
+test_no_work_tree_in_git_dir() {
+    local dir out code where
+    dir="$(mktemp -d "${TMP}/bare.XXXXXX")"
+    git -C "${dir}" -c init.defaultBranch=main init -q --bare
+    cp "${GATE}" "${dir}/build_and_test.sh"
+    code=0
+    out=$(bash "${dir}/build_and_test.sh" --list 2>&1) || code=$?
+    if [ "${code}" -ne 0 ] && [[ "${out}" == *"not a git work tree"* ]]; then
+        pass "--list in a bare repo fails"
+    else
+        fail "--list in a bare repo exited ${code}: ${out}"
+    fi
+    where=$(new_repo)
+    cp "${GATE}" "${where}/.git/build_and_test.sh"
+    code=0
+    out=$(bash "${where}/.git/build_and_test.sh" --list 2>&1) || code=$?
+    if [ "${code}" -ne 0 ] && [[ "${out}" == *"not a git work tree"* ]]; then
+        pass "--list inside .git fails"
+    else
+        fail "--list inside .git exited ${code}: ${out}"
+    fi
+}
+
 # --list prints a non-ASCII path as is, not git's quoted octal form.
 test_list_non_ascii() {
     local dir out
@@ -119,6 +144,7 @@ test_names_reach_linters() {
 }
 
 test_outside_work_tree
+test_no_work_tree_in_git_dir
 test_list_non_ascii
 test_deleted_tracked_file
 test_names_reach_linters
