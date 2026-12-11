@@ -70,7 +70,8 @@ Phase 1 asks eight questions about whether Workcell can hold what Grapple needs.
   - Foreground launches write a session record. It holds `egress_enforcement`, `credential_mode`, the profile, the mode, and the assurance labels, but not the endpoints or the autonomy.
   - The `launch` event in the profile's audit log holds every field the dry run shows, including `network_policy`, `endpoints`, and `agent_autonomy`, and it is hash-chained.
   - Not yet run: a fault-injection test, e.g. stopping the proxy during a run.
-- **Effect.** FR-RN-5 uses `--dry-run` before launch, and after launch the `launch` audit record, checked with `workcell session verify`.
+  - Workcell signs the audit chain only when a session ends (`scripts/workcell:3641`), so `workcell session verify` works only after a run stops. It passed on a finished spike session.
+- **Effect.** FR-RN-5 uses `--dry-run` before launch, the `launch` audit record while the run is live, and `workcell session verify` after it stops.
 
 ## 7. The broker and a different credential
 

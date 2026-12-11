@@ -28,7 +28,8 @@ Phase 3 runs Claude Code inside Workcell (ADR-005). The fit answers settle most 
 
 1. Grapple runs the same command with `--dry-run` and reads the launch summary. That includes network policy, endpoints, egress enforcement, credential mode, autonomy, container mutability, and profile. Grapple refuses the run if any of them differs from the run's scope. `--inspect` omits the egress fields, so Grapple doesn't use it.
 2. Workcell applies the egress rules and starts the proxy before `docker run`, and it stops the launch if either fails. So the prompt never runs before enforcement is in place, even though Grapple can't hold it back.
-3. Once the run starts, Grapple reads the run's `launch` record from the profile's audit log, checks its hash chain with `workcell session verify`, and compares it with the dry run. The session record lacks the endpoints and the autonomy, so it isn't enough by itself. On a mismatch Grapple stops the run. The event log records the time between launch and this check, as FR-RN-5 requires when the prompt can't be held.
+3. Once the run starts, Grapple reads the run's `launch` record from the profile's audit log and compares it with the dry run. The session record lacks the endpoints and the autonomy, so it isn't enough by itself. On a mismatch Grapple stops the run. The event log records the time between launch and this check, as FR-RN-5 requires when the prompt can't be held.
+4. Workcell signs the audit chain only when a session ends, so `workcell session verify` fails on a live run. Grapple runs it after the run stops. A run whose chain fails is recorded as unverified, and its work isn't offered for import until the person looks at it.
 
 ### Output and capabilities
 
