@@ -18,7 +18,7 @@ Phase 1 asks eight questions about whether Workcell can hold what Grapple needs.
 | 6 | Read planned settings and confirm egress before the first prompt | Partly. The records exist, confirmed live. | Fault injection only | Use `--dry-run` before launch and the launch audit record after, not `--inspect` |
 | 7 | Broker refuses a different credential | No | No | Phase 4 needs a Workcell change |
 | 8 | Workcell under a separate macOS user | Partly | Yes | Unknown without a GUI session |
-| - | Session resume in a new sandbox (ADR-017) | No | Short | Blocks wait and resume as designed |
+| - | Session resume in a new sandbox (ADR-017) | No | Short | Handoff resume first. Native resume needs a Workcell change. |
 
 ## 1. MCP configuration reaching a host endpoint
 

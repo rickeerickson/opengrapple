@@ -68,7 +68,7 @@ Checked on 2026-12-09. Vendor features change quickly, so the plan checks them a
 | High-risk grant | Secrets, new egress hosts, push or publish rights, and anything else SR-1 marks. In local mode only the host CLI approves one, with Touch ID. In server mode the mobile/web client can too, with passkey step-up. |
 | Gate channel | Where gates and run notices reach a person and their decisions and commands come back. Both modes have the host CLI and Signal, and server mode adds the mobile/web client. |
 | Budget | Per-goal counters of turns, tokens, and tool calls, with a cap per node. Wall-clock limits are deadlines, not budgets. |
-| Runtime interface | The contract every way of running an agent implements. It starts a run with a scope and an account, streams events, and stops. Per-turn usage, session resume, and a per-tool-call decision hook are optional. |
+| Runtime interface | The contract every way of running an agent implements. It starts a run with a scope and an account, streams events, and stops. Turn-end reporting, per-turn usage, session resume, and a per-tool-call decision hook are optional. |
 | Adapter | An implementation of the runtime interface. A CLI adapter wraps a harness CLI such as `claude` or `codex`. A direct-API adapter calls a provider's API. |
 | Account | The model-provider login or API key an adapter runs under. Every run that uses it shares its usage limits. |
 | Control plane | The part of Grapple that holds the event log, the scheduler, the gate service, and the API. In local mode it runs in the daemon on the Mac, and in server mode as a container on an always-on host. |
@@ -147,6 +147,7 @@ Every adapter can start a run with a scope and an account, stream events, and st
 
 | Capability | Needed for | Claude Code (`claude`) | Codex (`codex exec --json`) | Generic CLI |
 | --- | --- | --- | --- | --- |
+| Turn-end reporting | Spawn and wait | Yes | Yes | No |
 | Per-turn usage | Budgets | Yes | Yes | No |
 | Session resume | Keeping the conversation across a wait | Where the sandbox carries transcripts (ADR-017) | Where the sandbox carries transcripts (ADR-017) | No |
 | Per-tool-call decision hook | Approvals for each tool call | Yes, through hooks, where the sandbox allows them | No | No |
