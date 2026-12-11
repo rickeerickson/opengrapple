@@ -50,7 +50,7 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - [threat-model.md](threat-model.md), the local-mode STRIDE model with the Signal setup checklist, in draft, with no open Critical or High finding.
 - **Deliverables.**
   - Every ADR the [decisions table](#decisions-to-record) needs by Phase 3, written up and accepted. That includes ADR-017, which answers the questions below, and ADR-019, which defines the API both modes serve.
-  - Answers to the Workcell fit questions below. [workcell-fit.md](workcell-fit.md) answers each one from Workcell's source. Question 4 is confirmed by a live run. Live spikes remain for questions 1, 2, 3, and 8, the fault-injection part of question 6, and session resume, each on a throwaway repo.
+  - Answers to the Workcell fit questions below. [workcell-fit.md](workcell-fit.md) answers each one from Workcell's source. Question 4 is confirmed by a live run. Question 1 is confirmed by a live run too. Live spikes remain for questions 2, 3, and 8, the fault-injection part of question 6, and session resume, each on a throwaway repo.
   - The local-mode STRIDE threat model (SR-5), with the Signal setup checklist (FR-GC-4), reviewed with no open Critical or High finding.
 - **Workcell fit questions.**
   1. Can an MCP configuration staged through Workcell's `claude_mcp` input reach a stub Grapple endpoint on the host through an allowlisted `host:port`? The stub listens only on the Colima interface. Phase 3 graphs need this.
@@ -62,7 +62,7 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   7. Does Workcell's credential broker refuse requests to a brokered host that carry a different credential? This matters once runs use brokered credentials in Phase 4.
   8. Can Workcell and Grapple's Colima profile run under the gate service's macOS user, so the person's own processes can't enter a run's container or replace its firewall?
 - **When an answer is "no".**
-  - Questions 1, 4, 5, and 6 block Phase 3, because graphs, SR-9, work import, and FR-RN-5 depend on them. Each "no" needs a Workcell change, made in the Workcell repo, or a design change recorded in an ADR, before Phase 3 starts. From source, question 1 is "no" on Workcell's default path, which blocks 3b. Proposed ADR-007 asks Workcell for a declared host service, with a file relay as the fallback.
+  - Questions 1, 4, 5, and 6 block Phase 3, because graphs, SR-9, work import, and FR-RN-5 depend on them. Each "no" needs a Workcell change, made in the Workcell repo, or a design change recorded in an ADR, before Phase 3 starts. Question 1 is "no", confirmed live. Claude Code ignores the staged MCP config, and the proxy refuses the host. That blocks 3b. Proposed ADR-007 asks Workcell for a two-part change, with a file relay that needs only the first part as the fallback.
   - Session resume in a new sandbox is also "no" from source, because Workcell rebuilds the harness home at every launch. ADR-017 resumes a node from a handoff first, which needs no Workcell change, and natively once a proposed Workcell change exports transcripts.
   - Question 7 is "no", so Phase 4 needs a Workcell change before it brokers credentials.
   - On a "no" to question 3, Grapple runs one sandbox at a time (FR-RN-1).
