@@ -73,7 +73,7 @@ flowchart TB
   cp <--> signalcli
   signalcli -->|"connects out"| signalsrv
   signalsrv <--> sigapp
-  providers -.->|"Remote Control, outside Grapple's record"| claudeapp
+  providers -.->|"Remote Control, blocked under Workcell v2"| claudeapp
 ```
 
 Trust boundaries in local mode:
@@ -85,7 +85,7 @@ Trust boundaries in local mode:
   - The node reaches its MCP endpoint over the run's stdin and stdout, which the runner owns. The runner treats both streams as guest-written input (ADR-021, proposed).
   - Work leaves only through `workcell pull` into an empty staging directory, as a git bundle the daemon fetches with object checks. The daemon never runs git in a repo a node wrote (FR-EX-8).
 - **Sandbox to providers.** The guest holds only a placeholder, and Workcell's proxy swaps in the real credential on the way out (ADR-020, proposed). Until Phase 4, a node can use that credential while it runs and can send workspace data through the provider API. SR-9 states the limits on that accepted risk.
-- **Remote Control.** Claude Code's prompts can reach the Claude app through Anthropic. Grapple doesn't see or log that path.
+- **Remote Control.** Claude Code's prompts could reach the Claude app through Anthropic, on a path Grapple doesn't see or log. It needs a claude.ai login, so it is blocked until Workcell supports a subscription sign-in (ADR-021, proposed).
 
 ## Server mode
 

@@ -86,7 +86,7 @@ Grapple has two modes, and every release supports both. They share one API and o
 
 1. The person runs `grapple run --agent claude --repo ~/src/payments "Add retry logic to the payments client"`. That starts a goal with one root node.
 2. Grapple clones the repo to a new branch and starts Claude Code in its own Workcell sandbox. The sandbox holds only the clone and the Claude login. Its egress allows only Workcell's Anthropic endpoints and Grapple's MCP endpoint for the node.
-3. Claude Code works inside that boundary, native subagents included. If the person started the run in Workcell's prompt mode and Remote Control works inside Workcell, permission prompts reach the phone through the Claude app. Otherwise Claude Code runs with its prompts off, and Workcell's boundary is the only check.
+3. Claude Code works inside that boundary, native subagents included. Claude Code runs with its prompts off, and Workcell's boundary is the only check. Remote Control, which would carry prompts to the phone, waits until Workcell supports a subscription sign-in (ADR-021).
 4. Claude Code spawns a Codex node to review its branch, with a narrower scope, and calls `wait`. Grapple ends the turn, stops the sandbox, and resumes the node in a new sandbox when the review finishes, from its own transcript where the sandbox carries one and from a handoff otherwise.
 5. The Codex node asks to read a second repo the person owns. That's a low-risk grant, so the gate goes to Signal. A request for a secret or a new egress host would wait for the host CLI and Touch ID instead.
 6. Signal tells the person when the goal starts, ends, fails, or hits a usage limit. A quote-reply with the code from the start message stops it.
@@ -118,7 +118,7 @@ A node moves through `pending`, `running`, and `waiting` (on gates, children, or
 
 ### Approvals and commands
 
-- Grapple doesn't relay a harness's own permission prompts, because Workcell blocks the flags and settings a relay would need. In Workcell's prompt mode, Claude Code's prompts can reach the phone through Remote Control, a vendor path Grapple doesn't see or log. Grapple's own gates cover capability requests from nodes.
+- Grapple doesn't relay a harness's own permission prompts. Workcell v2 would let Grapple pass the hook a relay needs, but the decision needs a host channel Grapple hasn't built (ADR-021). Remote Control would carry Claude Code's prompts to the phone on a vendor path Grapple doesn't see or log, and it waits until Workcell supports a subscription sign-in. Grapple's own gates cover capability requests from nodes.
 - Signal carries notices, stop commands, and low-risk approvals. Grapple accepts a decision or command only as a quote-reply to its message, carrying that message's single-use code, from the approver's primary device, under the identity key pinned at setup. Signal Desktop is a linked device, so its replies don't count.
 - A change to the pinned Signal key needs administrator authentication on the host. In local mode, only the host CLI approves high-risk grants, and every decision from it needs a signature from a key that requires Touch ID for each use. In server mode, the mobile/web client can approve one with passkey step-up.
 - The gate service, signal-cli, and the default scope belong to a separate macOS user. Agents the person runs directly on the host, outside Grapple, can't reach the channel's credentials, write decisions, or widen the default scope.
@@ -152,7 +152,7 @@ Every adapter can start a run with a scope and an account, stream events, and st
 | Session resume | Keeping the conversation across a wait | Where the sandbox carries transcripts (ADR-017) | Where the sandbox carries transcripts (ADR-017) | No |
 | Per-tool-call decision hook | Approvals for each tool call | Yes, through hooks, where the sandbox allows them | No | No |
 
-Inside Workcell, MCP configuration reaches a harness only through Workcell's reviewed `claude_mcp` input, and Workcell offers no input for hooks. Fit question 1 in plan Phase 1 tests whether the MCP input can reach Grapple on the host. Under Workcell today, the Claude Code adapter doesn't declare the decision hook, and neither adapter declares session resume until the Workcell change in ADR-017 lands. Without it, a node resumes from a handoff.
+Workcell's proxy refuses every host address, so a node reaches Grapple's MCP endpoint over its run's stdin and stdout, through a relay Grapple puts in the sandbox (ADR-021). Workcell v2 lets Grapple pass a hook, but the hook's decisions would need the same channel, so the Claude Code adapter doesn't declare the decision hook in Phase 3. Neither adapter declares session resume until native resume works on Workcell v2 (ADR-022). Without it, a node resumes from a handoff.
 
 ## Positioning
 
@@ -190,9 +190,9 @@ For the finished product:
 
 The proof of concept is plan Phase 3, local mode. Phases 1 and 2 design it and test its experience first. It runs for one person on an Apple Silicon Mac. It costs nothing beyond the person's existing Claude and ChatGPT subscriptions and a phone number for the Signal bot.
 
-- **Runtimes.** The `claude` and `codex` CLIs on the person's subscriptions, one login per sandbox. A direct-API adapter can replace a CLI adapter later behind the same runtime interface.
+- **Runtimes.** The `claude` CLI on an API key, or on the person's subscription if the real-token check passes, with one credential per sandbox (ADR-021). How Codex runs is open in ADR-021. A direct-API adapter can replace a CLI adapter later behind the same runtime interface.
 - **Sandbox.** Workcell v2, with a microVM per run (ADR-020).
-- **Phone.** Signal for notices, stops, and low-risk approvals, and Remote Control for Claude Code prompts where it works inside Workcell. High-risk grants go to the host CLI with Touch ID. signal-cli connects out, so the Mac needs no public address.
+- **Phone.** Signal for notices, stops, and low-risk approvals. Remote Control for Claude Code prompts waits until Workcell supports a subscription sign-in. High-risk grants go to the host CLI with Touch ID. signal-cli connects out, so the Mac needs no public address.
 - **Waiting.** A CLI run ends when its turn ends. A node that waits ends its turn, Grapple stops its sandbox, and Grapple resumes the node in a new sandbox once every blocker resolves, from its own transcript where the sandbox carries one and from a handoff otherwise (ADR-017).
 - **Not in the proof of concept.** Containers for Grapple's own services; remote runners, including a cloud VM; the server and the mobile/web client; the credential broker; local models through Ollama; the knowledge graph; direct-API adapters; and multi-tenancy.
 
