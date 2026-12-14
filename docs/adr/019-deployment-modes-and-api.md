@@ -1,6 +1,6 @@
 # ADR-019: Deployment modes and API
 
-- Status: Accepted by the maintainer on 2026-12-11
+- Status: Accepted by the maintainer on 2026-12-11. Wording updated for Workcell v2 by ADR-021 on 2026-12-14.
 - Date: 2026-12-11
 - Needed by: Phase 3
 - Related: FR-DP-1 to FR-DP-4, FR-EX-4, FR-TN-2, FR-OB-3, FR-MB-8, FR-CLI-3, FR-CLI-7, NFR-5, NFR-9, ADR-003, ADR-004, [architecture.md](../architecture.md)
@@ -18,7 +18,7 @@ Grapple ships two modes, and every release supports both (FR-DP-1). The CLI, the
   - Live events stream as server-sent events (FR-OB-3).
   - A CLI command's `--json` output is the API's own JSON for that resource (FR-CLI-7).
 - **Transport.**
-  - **Local mode.** HTTP over a Unix domain socket, in a directory owned by the daemon's user. Only the daemon's user and the person's user can connect, through a shared group. Grapple opens no TCP listener besides the node MCP endpoints on the Colima interface (FR-DP-1). The daemon reads the caller's user ID from the socket's peer credentials and records it on each event.
+  - **Local mode.** HTTP over a Unix domain socket, in a directory owned by the daemon's user. Only the daemon's user and the person's user can connect, through a shared group. Grapple opens no TCP listener, since nodes reach their MCP endpoints over their runs' stdin and stdout (FR-DP-1, ADR-021). The daemon reads the caller's user ID from the socket's peer credentials and records it on each event.
   - **Server mode.** HTTPS on the tailnet only, with a Tailscale certificate and no public address (FR-MB-8).
 - **Authentication.**
   - **Local mode.** Socket permissions admit the person. Gate decisions and launch scope beyond the default need the Touch ID signature (FR-CLI-3), so any other process running as the person gets no more than the default scope (ADR-004).

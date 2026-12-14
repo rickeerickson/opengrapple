@@ -150,7 +150,7 @@ What changes from local mode:
 
 ## Node lifecycle
 
-ADR-017 settles the exact transitions, including when a node counts as stopped and what wins when a wait was already recorded. This is the shape FR-LC-1 and the vision describe.
+ADR-017 settles the exact transitions, including when a node counts as stopped and what wins when a wait was already recorded. ADR-022 proposes the Workcell v2 changes. This is the shape FR-LC-1 and the vision describe.
 
 ```mermaid
 stateDiagram-v2
@@ -209,7 +209,7 @@ sequenceDiagram
   R->>P: new sandbox with the parent's current scope and a new token, then resume its session or start one from the handoff
 ```
 
-[ADR-017](adr/017-wait-resume-durable-execution.md) settles this flow: how Grapple ends a turn the agent won't end, the order of events around a wait, and how a node resumes, from a handoff or from its own checked transcript.
+[ADR-017](adr/017-wait-resume-durable-execution.md) settles how Grapple ends a turn the agent won't end, the order of events around a wait, and how a node resumes, from a handoff or from its own checked transcript. [ADR-022](adr/022-wait-resume-durable-execution-workcell-v2.md) proposes the Workcell v2 changes to that flow.
 
 ## Phase order
 
@@ -234,7 +234,7 @@ flowchart LR
 | The event model | ADR-003 |
 | The local process model and the daemon's user | ADR-004 |
 | The runtime interface and adapter capabilities | ADR-013 |
-| Wait, resume, and durable execution | ADR-017 |
+| Wait, resume, and durable execution | ADR-017, and ADR-022 for Workcell v2 (proposed) |
 | The API and the two deployment modes | ADR-019 |
 | Credential brokering | ADR-006 |
 | The Linux runner sandbox | ADR-018 |

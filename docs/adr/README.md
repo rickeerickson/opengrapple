@@ -29,7 +29,8 @@ Each ADR records one decision, the options it beat, and what follows from it. Th
 | [013](013-runtime-interface.md) | Runtime interface | Accepted |
 | [015](015-phone-gate-channel.md) | Phone gate channel | Accepted |
 | [016](016-run-workspace-and-work-import.md) | Run workspace and work import | Accepted |
-| [017](017-wait-resume-durable-execution.md) | Wait, resume, and durable execution | Accepted |
+| [017](017-wait-resume-durable-execution.md) | Wait, resume, and durable execution | Accepted. ADR-022 proposes to supersede it. |
 | [019](019-deployment-modes-and-api.md) | Deployment modes and API | Accepted |
 | [020](020-sandbox-backend-workcell-v2.md) | Sandbox backend on Workcell v2 | Proposed |
 | [021](021-claude-code-integration-workcell-v2.md) | Claude Code integration on Workcell v2 | Proposed |
+| [022](022-wait-resume-durable-execution-workcell-v2.md) | Wait, resume, and durable execution on Workcell v2 | Proposed |
