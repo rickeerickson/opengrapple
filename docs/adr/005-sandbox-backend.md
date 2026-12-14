@@ -1,6 +1,6 @@
 # ADR-005: Sandbox backend
 
-- Status: Accepted. The maintainer made this decision before the ADR was written, and this file records it.
+- Status: Accepted. The maintainer made this decision before the ADR was written, and this file records it. ADR-020 proposes to supersede this ADR.
 - Date: 2026-12-11
 - Needed by: Phase 3
 - Related: FR-EX-1 to FR-EX-3, FR-RN-1, FR-RN-5, SR-4, SR-9, ADR-018, [Workcell](https://github.com/omkhar/workcell)

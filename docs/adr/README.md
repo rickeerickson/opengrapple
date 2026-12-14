@@ -12,6 +12,7 @@ Each ADR records one decision, the options it beat, and what follows from it. Th
   - Superseded: a later ADR replaced it. The status names that ADR.
   - Withdrawn: the decision was dropped. The status gives the reason.
 - **Changes.** An accepted ADR changes only through a new ADR that supersedes it, except for typos and broken links. When a decision changes a requirement or the plan, update them in the same PR.
+- **Outside tools.** Some accepted ADRs name an outside tool's parts or mechanics, e.g. a Workcell flag. When a later ADR changes only those names or mechanics, and the accepted ADR's decision still holds, the later ADR's PR edits those words in place. It adds a status note to the accepted ADR that names the later ADR and the date. A change to the decision itself still needs a superseding ADR.
 
 ## Index
 
@@ -21,7 +22,7 @@ Each ADR records one decision, the options it beat, and what follows from it. Th
 | [002](002-capabilities-and-scope.md) | How to represent capabilities and scope | Accepted |
 | [003](003-event-model.md) | Event model | Accepted |
 | [004](004-local-process-model.md) | Local process model | Accepted |
-| [005](005-sandbox-backend.md) | Sandbox backend | Accepted |
+| [005](005-sandbox-backend.md) | Sandbox backend | Accepted. ADR-020 proposes to supersede it. |
 | [007](007-claude-code-integration.md) | Claude Code integration | Accepted |
 | [008](008-child-harness-and-model.md) | Who picks a child's harness and model | Accepted |
 | [009](009-trust-labels-and-trifecta.md) | Trust labels and the trifecta rule | Accepted |
@@ -30,3 +31,4 @@ Each ADR records one decision, the options it beat, and what follows from it. Th
 | [016](016-run-workspace-and-work-import.md) | Run workspace and work import | Accepted |
 | [017](017-wait-resume-durable-execution.md) | Wait, resume, and durable execution | Accepted |
 | [019](019-deployment-modes-and-api.md) | Deployment modes and API | Accepted |
+| [020](020-sandbox-backend-workcell-v2.md) | Sandbox backend on Workcell v2 | Proposed |

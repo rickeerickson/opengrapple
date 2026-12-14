@@ -1,6 +1,6 @@
 # ADR-016: Run workspace and work import
 
-- Status: Accepted. The maintainer made this decision before the ADR was written, and this file records it.
+- Status: Accepted. The maintainer made this decision before the ADR was written, and this file records it. Wording updated for Workcell v2 by ADR-020 on 2026-12-14.
 - Date: 2026-12-11
 - Needed by: Phase 3
 - Related: FR-EX-7, FR-EX-8, FR-CLI-8, ADR-004, fit question 5 in [plan Phase 1](../plan.md#phase-1-design)
@@ -29,8 +29,8 @@ A node edits a repo inside its sandbox, and that work has to reach the host. A g
 - **Host-owned repos are separate from the person's checkouts.** If the daemon's user runs Workcell (ADR-004), it owns them, and the person's work comes in as a git bundle too.
 - **Flagged-file list.** The import lists CI workflows, build and package scripts, git hooks and config, `.gitmodules`, `.gitattributes`, `.envrc`, and agent instruction and settings files for the person to review (FR-EX-8).
 - **The person pushes from the host** after review.
-- **Fit question 5** checks that the sandbox can write a bundle to a mount the host reads.
+- **Fit question 5.** Under Workcell v2 the guest makes the bundle with git from a read-only tools cache, and `workcell pull` brings it to an empty staging directory the host reads (ADR-020).
 
 ## Open questions
 
-- Fit question 5.
+- None. Fit question 5 is answered in [workcell-fit.md](../workcell-fit.md#5-writing-a-git-bundle-the-host-reads).
