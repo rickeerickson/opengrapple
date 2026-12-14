@@ -72,7 +72,7 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - Question 3 is "yes", with a VM per run, so FR-RN-1 allows runs at once. Memory sets the limit (ADR-020).
   - Question 7 is "no", so Phase 4 needs a Workcell change before it brokers credentials.
   - On a "no" to question 8, the daemon stops runs through a helper running as the person, and the threat model records that the person's own processes can change a live run or block a stop.
-- **ADR-017 questions.** These come from the Codex review of an earlier revision of this plan. [ADR-017](adr/017-wait-resume-durable-execution.md), accepted, answers each one.
+- **ADR-017 questions.** These come from the Codex review of an earlier revision of this plan. [ADR-017](adr/017-wait-resume-durable-execution.md), accepted, answers each one for Workcell v1. [ADR-022](adr/022-wait-resume-durable-execution-workcell-v2.md) proposes the Workcell v2 answers to questions 3, 4, 5, 9, and 11.
   1. Whether to build durable execution on SQLite with a job queue or on Temporal.
   2. How Grapple ends a turn when the agent keeps working after `wait`. A hook can block a tool call, but the harness can keep going.
   3. The order of wait registration, process exit, and session-state flush, and recovery when Grapple has recorded a wait but the CLI's session state is incomplete.
@@ -137,7 +137,7 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - The event store and job queue per ADR-017, with the task graph built from the event log.
   - The runtime interface per ADR-013, a fake adapter, the Claude Code adapter, and the Codex adapter.
   - A Grapple MCP server per node with `spawn`, `wait`, `request_capability`, and `report_result`, reached over each run's stdio relay and authenticated by per-node tokens (ADR-021).
-  - Waits and resume per ADR-017, with the sandbox stopped during a wait.
+  - Waits and resume per ADR-017, as ADR-022 updates it for Workcell v2, with the sandbox stopped during a wait.
   - Accounts with concurrency caps and account-wide backoff.
   - Goal budgets with a cap per node.
   - Gates recorded on nodes, with low-risk grants resolved through Signal or the host CLI and high-risk grants through the host CLI only.
@@ -238,12 +238,12 @@ These P3 items have no phase yet. Each one needs a phase that shows the need.
 | 014 | Direct-API adapter | Proposed: a vendor agent SDK in a sidecar process, or a minimal Go loop | Later |
 | 015 | Phone gate channel | Decided: Signal through signal-cli on its own number, under the daemon's macOS user, for notices, stops, and low-risk approvals. A decision or command is a quote-reply with a single-use code from the pinned primary device, and re-pinning needs administrator authentication on the host. In local mode, high-risk grants go only to the host CLI, which signs with a Secure Enclave key that needs Touch ID for each use. | Phase 3 |
 | 016 | Run workspace and work import | Decided: a clone of a host-owned repo per run, on a new branch. Work leaves as a git bundle made inside the sandbox and is fetched into the host-owned repo. | Phase 3 |
-| 017 | Wait, resume, and durable execution | Decided: SQLite in the daemon for the event log and jobs. A resumed node starts from a handoff Grapple records, and resumes its own session once a proposed Workcell change exports transcripts apart from the login. | Phase 3 |
+| 017 | Wait, resume, and durable execution | Decided: SQLite in the daemon for the event log and jobs. A resumed node starts from a handoff Grapple records, and resumes its own session once a proposed Workcell change exports transcripts apart from the login. ADR-022 proposes to supersede it for Workcell v2. | Phase 3 |
 | 018 | Linux runner sandbox | Proposed: a Linux sandbox for runners, starting with the Azure VM deferred from the proof of concept | Phase 4 |
 | 019 | Deployment modes and API | Decided: one `grapple` binary with a control plane and a runner, picked by subcommand. In local mode, one native daemon on the Mac runs both and serves a versioned API on a local socket. In server mode, the control plane runs as a container and serves the same API over Tailscale with HTTPS, and runners connect out to it. A local event log moves to a server by export and import. | Phase 3 |
 | 020 | Sandbox backend on Workcell v2 | Proposed: Workcell v2 at `v2.0.0`, built from source, with a microVM per run behind the backend interface. The guest gets a copy of the clone, a read-only tools cache, and placeholder credentials, and work comes back through `workcell pull`. Supersedes ADR-005. | Phase 3 |
 | 021 | Claude Code integration on Workcell v2 | Proposed: each run is one `workcell run` with Claude Code headless, the prompt on stdin, and web tools excluded. Grapple checks `workcell explain` before launch and `workcell verify` during and after. Nodes reach Grapple's MCP server over a stdio relay on the run's stdin and stdout. Supersedes ADR-007. | Phase 3 |
-| 022 | Wait, resume, and durable execution on Workcell v2 | Proposed: ADR-017's design, with native resume through `workcell pull` and restaging only the transcript, a node stopped when its `workcell run` process exits, and crash fencing through `workcell ls` and `workcell rm`. Supersedes ADR-017. | Phase 3 |
+| 022 | Wait, resume, and durable execution on Workcell v2 | Proposed: ADR-017's design on Workcell v2. Native resume pulls the transcript and restages only it, a node's work carries to its next session as its bundle, a node is stopped when its `workcell run` process exits, and crash fencing uses `workcell ls` and `workcell rm`. Supersedes ADR-017. | Phase 3 |
 
 ## Risks
 

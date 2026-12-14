@@ -1,6 +1,6 @@
 # ADR-013: Runtime interface
 
-- Status: Accepted by the maintainer on 2026-12-11
+- Status: Accepted by the maintainer on 2026-12-11. Wording updated for Workcell v2 by ADR-022 on 2026-12-14.
 - Date: 2026-12-11
 - Needed by: Phase 3
 - Related: FR-HA-1 to FR-HA-7, FR-EX-3, FR-AC-2, FR-LC-6, FR-OB-1, ADR-003, ADR-005, ADR-017, [vision adapter capabilities](../vision.md#adapter-capabilities)
@@ -45,7 +45,7 @@ type Session interface {
 - **Turn ends are explicit.** An adapter reports a turn end only when the harness reports one. A run that exits without one leaves its node `interrupted`, unless the node had already recorded a wait. That node stays `waiting`, including when Grapple stopped a harness that kept working after `wait` (FR-LC-6, FR-GR-10).
 - **Usage limits are typed.** An adapter that sees a usage or rate-limit error reports it as a typed event with the reset time when the harness gives one, so the scheduler can hold the account (FR-AC-2).
 - **Capabilities gate features.** Grapple admits a spawn or a wait only from a node whose adapter declares `TurnEnd`, because a resume starts from a recorded turn end and a handoff (ADR-017). It uses native resume only where an adapter declares `SessionResume`. It builds budgets only from adapters that declare `TurnUsage`, and decision hooks only where an adapter declares `ToolCallHook`.
-- **Adapters.** Phase 3 builds a fake adapter (FR-HA-2), a Claude Code adapter that parses `stream-json` output (FR-HA-3), and a Codex adapter that parses `codex exec --json` output (FR-HA-5). Under Workcell, neither adapter declares a tool-call hook. Neither declares session resume until the Workcell change in ADR-017 lands.
+- **Adapters.** Phase 3 builds a fake adapter (FR-HA-2), a Claude Code adapter that parses `stream-json` output (FR-HA-3), and a Codex adapter that parses `codex exec --json` output (FR-HA-5). Under Workcell, neither adapter declares a tool-call hook in Phase 3 (ADR-021). Neither declares session resume until native resume works on Workcell v2 (ADR-022).
 
 ## Alternatives considered
 
@@ -62,5 +62,5 @@ type Session interface {
 
 ## Open questions
 
-- How a tool-call hook would deliver decisions, if a sandbox ever allows one. Workcell offers no hook input today.
-- What a session reference contains, settled once a sandbox can keep session state apart from the login (ADR-017).
+- How a tool-call hook would deliver decisions. Workcell v2 lets Grapple pass a hook, and its decisions would need the run's relay channel (ADR-021).
+- What a session reference contains. ADR-022 proposes the harness's session ID, the transcript's digest, and the harness version.
