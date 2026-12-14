@@ -3,7 +3,7 @@
 - Status: Draft, for review at the end of Phase 1 (SR-5)
 - Updated: 2026-12-14
 - Scope: local mode in Phase 3, with everything on one Mac
-- Related: [architecture.md](architecture.md), [vision safety model](vision.md#safety-model), [requirements](requirements.md), [workcell-fit.md](workcell-fit.md), ADR-002, ADR-004, ADR-007, ADR-009, ADR-015, ADR-016, ADR-017, ADR-019, ADR-020
+- Related: [architecture.md](architecture.md), [vision safety model](vision.md#safety-model), [requirements](requirements.md), [workcell-fit.md](workcell-fit.md), ADR-002, ADR-004, ADR-007, ADR-009, ADR-015, ADR-016, ADR-017, ADR-019, ADR-020, ADR-021
 
 This model covers local mode before Phase 3 runs any agent. It is reviewed again when a trust boundary changes, and at the start of Phases 4 and 5 (SR-5).
 
@@ -48,7 +48,7 @@ Each finding rates the risk that remains after its mitigations, as Critical, Hig
 | TM-4 | Tampering | A node writes to the harness's stdout from its own shell, e.g. through `/proc`, to fake a turn end or under-report usage. | Events from the harness are marked as harness-reported (ADR-003). A fake turn end only ends the node's own run early. Budgets are a cost control, and the provider's own usage limits still apply. | A node can overrun a budget it lies about. | Medium | Accepted |
 | TM-5 | Elevation | A node uses another node's MCP endpoint or token. | Per-node tokens (FR-MCP-2, SR-2), with scope checked on every call by the control plane (ADR-002). | None known. | Low | Mitigated |
 | TM-6 | Elevation | A node asks for a child with more scope than it holds, or picks another harness's access for itself. | `Covers` checks the delegated scope with property tests. The harness base comes from policy, not from the parent (ADR-002, FR-GR-3). | None known. | Low | Mitigated |
-| TM-7 | Elevation | Malformed input to the MCP endpoint compromises the daemon. | A memory-safe language, a token check before parsing the payload, size limits, and a schema check. The endpoint listens only on the declared host service (ADR-007). | Parser bugs. | Medium | Mitigated |
+| TM-7 | Elevation | Malformed input to the MCP endpoint compromises the daemon. | A memory-safe language, a token check before parsing the payload, size limits, and a schema check. The endpoint takes calls only over its own run's stdio relay, which the runner owns, and treats every frame as guest-written (ADR-021). | Parser bugs. | Medium | Mitigated |
 | TM-8 | Tampering | A node edits its harness settings, hooks, or MCP configuration to steer its resumed session. | Settings never carry into the next sandbox. Only a checked transcript can (ADR-017). A checkpoint keeps its node's trust label. | None known. | Low | Mitigated |
 | TM-32 | Information disclosure | A transcript export carries the login, settings, or other home files out of the sandbox. | The proposed Workcell change exports only the session's transcript, and Grapple refuses an export that holds anything else (ADR-017). | It depends on how Workcell builds the change. | Low | Mitigated by design. Check when the change lands. |
 | TM-33 | Tampering | A node rewrites its own transcript to plant fake user messages or tool results that steer its resumed session. | Before restaging, Grapple matches the transcript against the stream it recorded. It restages only for nodes with no untrusted label, and falls back to a handoff on any mismatch (ADR-017). | A node can forge stream lines too (TM-4), so it can steer itself. It gains no scope, because Grapple enforces scope outside the model. | Low | Mitigated |
