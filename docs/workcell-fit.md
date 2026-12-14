@@ -1,110 +1,145 @@
 # Workcell fit answers
 
-- Status: Answered from source. Questions 1, 3, 4, and 6 confirmed live. Questions 2 and 8 and session resume need the maintainer's login or administrator access.
-- Updated: 2026-12-11
-- Related: [plan.md Phase 1](plan.md#phase-1-design), [ADR-005](adr/005-sandbox-backend.md), [architecture.md](architecture.md)
+- Status: Answered against Workcell v2. Questions 1, 3, 4, 5, and 6 and session resume confirmed live. Question 7 answered from source. Questions 2 and 8 need the maintainer's login, phone, or administrator access.
+- Updated: 2026-12-14
+- Related: [plan.md Phase 1](plan.md#phase-1-design), [ADR-020](adr/020-sandbox-backend-workcell-v2.md), ADR-021, ADR-022, [architecture.md](architecture.md)
 
-Phase 1 asks eight questions about whether Workcell can hold what Grapple needs. This page answers each one from Workcell's source and docs at commit [`d52dc8f8`](https://github.com/omkhar/workcell/tree/d52dc8f8e8785cd869f0bfcb477486bd081f8ed8). Paths below are relative to that tree. Nothing was launched. A question marked "spike needed" still needs a live run before Phase 3 relies on the answer.
+Phase 1 asks eight questions about whether Workcell can hold what Grapple needs. This page answers each one against Workcell v2, at tag `v2.0.0`, commit [`5a0008ef`](https://github.com/omkhar/workcell/tree/5a0008ef93b5f3dcd78ca7bf151a38f06e406115). Paths below are relative to that tree.
+
+Workcell's maintainer replaced v1 with v2 on 2026-12-12 (`omkhar/workcell` PR #1173), and the v1 paths are gone. The answers against v1 at `d52dc8f8` are in [this page's earlier version](https://github.com/rickeerickson/opengrapple/blob/449f6af8127e7dc375e80cf127d396e0d9a8f3ea/docs/workcell-fit.md). ADR-005, ADR-007, and ADR-017 rest on those.
+
+## How the check ran
+
+- It ran on 2026-12-12 on the maintainer's Mac, with macOS 27.2 on arm64 and Go 1.27.5.
+- Workcell was built from source at `5a0008ef` for darwin arm64 with cgo, and signed ad hoc with `com.apple.security.virtualization`, as `escape/sandbox/workcell_darwin.go:121-136` does. The guest init and `mkimage` were built too.
+- The data directory was filled the way the escape adapter does (`escape/sandbox/workcell_vm.go:128-180`). The kernel came from the adapter's pinned URL and SHA-256 (`escape/sandbox/workcell_darwin.go:20`), and the root image from `pins/debian.json`.
+- Workcell installed Claude Code 2.1.318 in the guest through its signed channel at session start.
+- Every session used private data and config directories. No login, keychain item, or real credential was used. Two runs sent a dummy key and a dummy OAuth token to `api.anthropic.com` to test the swap, and both got 401.
+- Peak disk use was 719 MiB, mostly provider layers. Every session was removed with `workcell rm` afterward.
 
 ## Summary
 
-| # | Question | Answer from source | Spike needed | Effect on Grapple |
+| # | Question | Answer | Live | Effect on Grapple |
 | --- | --- | --- | --- | --- |
-| 1 | MCP config reaches a host endpoint | No, confirmed live. Claude Code ignores the staged config, and the proxy refuses the host. | Done | Blocks Phase 3b until a two-part Workcell change |
-| 2 | Remote Control in prompt mode | Unknown | Yes | Phone prompts are optional, so this doesn't block Phase 3 |
-| 3 | Two runs with different allowlists at once | Yes, with a VM per run, confirmed live | Done | Concurrent sandboxes, one profile each, limited by memory and by Workcell's profile per workspace |
-| 4 | Exclude web fetch and search tools | Yes, confirmed live | Done | SR-9 can hold, with a check on every run |
-| 5 | Sandbox writes a git bundle the host reads | Yes | Minimal | Import works. The bundle is agent-controlled input. |
-| 6 | Read planned settings and confirm egress before the first prompt | Yes for Grapple's checks, confirmed live. A failed proxy fails closed. | Done | Use `--dry-run` before launch, the launch audit record after, and watch the proxy container |
-| 7 | Broker refuses a different credential | No | No | Phase 4 needs a Workcell change |
-| 8 | Workcell under a separate macOS user | Partly | Yes | Unknown without a GUI session |
-| - | Session resume in a new sandbox (ADR-017) | No | Short | Handoff resume first. Native resume needs a Workcell change. |
+| 1 | MCP config reaches a host endpoint | Config yes, reach no. Claude Code loads a config passed with `--mcp-config`, and the proxy refuses every host address. | Yes | ADR-021 relays MCP over the run's stdio, with no Workcell change |
+| 2 | Remote Control in a run | Blocked. It needs a claude.ai login, and v2 supports no subscription sign-in. | No, needs the maintainer's login and phone | Phone prompts wait. Phase 3 doesn't depend on them. |
+| 3 | Two runs with different allowlists at once | Yes. Each run has its own VM and allowlist. | Yes | Runs at once, limited by memory |
+| 4 | Exclude web fetch and search tools | Yes | Yes | SR-9 can hold, with a check on every run |
+| 5 | Sandbox writes a git bundle the host reads | Yes, with git from a read-only tools cache and `workcell pull` | Yes | ADR-020 adds the tools cache |
+| 6 | Read planned settings and confirm the boundary before the first prompt | Yes, except that the audit log has no record of the scope as started | Yes | `explain` before launch, and `verify` during and after the run (ADR-021) |
+| 7 | Broker refuses a different credential | No | No, from source and a unit test | Phase 4 needs a Workcell change |
+| 8 | Workcell under a separate macOS user | Better than v1 from source, unverified | No, needs administrator access | Unknown without a GUI session |
+| - | Session resume in a new sandbox | Yes, with no Workcell change | Yes | ADR-022 pulls the transcript and restages it |
 
 ## 1. MCP configuration reaching a host endpoint
 
-- **What Workcell does.** `claude_mcp` is copied verbatim to `~/.mcp.json` (`runtime/container/home-control-plane.sh:680-696`). Workcell denies `--mcp-config` (`internal/providerpolicy/providerpolicy.go:172-177`), and its test only checks that the file exists (`scripts/container-smoke.sh:1792-1793`). Whether Claude Code loads `~/.mcp.json` from `HOME` while it works in `/workspace` is unknown from source.
-- **Reachability on the default path.** Strict Colima sends egress through a per-session proxy. The proxy refuses IP-literal endpoints (`internal/egressproxy/allowlist.go:62-65`) and every private, loopback, link-local, and CGNAT address (`internal/egressproxy/proxy.go:65-79`). The Colima host interface is a private address.
-- **With `--egress-proxy=off`.** An IP-literal `host:port` becomes an iptables accept rule with no private-range check (`internal/injectionpolicy/endpoint.go:35-73`, `scripts/colima-egress-allowlist.sh:392-394`). Turning the proxy off also drops its per-session filtering.
-- **Spike, run on 2026-12-11.** Strict launches on the question 4 throwaway repo, with a stub HTTP endpoint on the Mac and no login staged.
-  - Workcell staged the config: `~/.mcp.json` existed with mode 0600 and the exact contents.
-  - Claude Code 2.1.325 ignored it. Its `init` event listed no MCP servers, and `claude mcp list` printed "No MCP servers configured."
-  - With the host IP in `allow_endpoints`, the launch stopped: "--egress-proxy allowlist has an IP literal endpoint".
-  - With `host.lima.internal:47123` in `allow_endpoints`, the launch went ahead. Inside the sandbox the name resolved to the proxy (`172.18.0.1`). A request was reset, and the session's `egress-deny.jsonl` recorded `blocked_address` for that host.
-  - A direct connection to the host IP failed at once. The stub received no request in any run.
-  - These two checks used Workcell's debug-command path (`--allow-arbitrary-command`), which keeps the same network policy.
-- **Effect.** A node can't reach Grapple's MCP endpoint on Workcell as it is, by any route. Workcell needs two changes: make `claude_mcp` take effect for Claude Code, and let a declared host endpoint through the proxy. A stdio relay through files needs only the first. ADR-007 records the proposal.
+- **Config.** v2 has no argument policy and no reviewed inputs. The command and its arguments reach the guest unchanged (`cmd/workcell/run_vm.go:127`), so `claude --mcp-config FILE --strict-mcp-config` loads the file.
+- **Reach.** The proxy resolves every name on the host and refuses loopback, private, and host-interface addresses, on forwarded and terminated paths (`internal/proxy/proxy.go:56-61,183-193`, `internal/proxy/terminate.go:264-280`). IP literals are refused when the allowlist is parsed (`internal/proxy/allowlist.go:52-55`). This is invariant I4 (`docs/threat-model.md:72-76`).
+- **Live, 2026-12-12.** A stub HTTP endpoint listened on the Mac.
+  - Claude Code's `init` event showed `"mcp_servers":[{"name":"grapple","status":"failed","source":"dynamic"}]`. It loaded the config but couldn't connect.
+  - `--allow localhost:47123`, and `--allow` with the Mac's local host name, each logged `connect ... allowed`, then `blocked_address`.
+  - `--allow` with the Mac's LAN address stopped the session with "IP literal endpoint".
+  - The stub logged no request from the guest.
+- **The v1 file relay is gone.** The workspace is a copy, and `--mount` isn't available on macOS (`cmd/workcell/mount_darwin.go:10-12`), so host and guest share no live files.
+- **The stdio channel.** The session's stdin, stdout, and stderr reach the host, relayed over vsock to the `workcell run` process (`cmd/workcell/run_vm.go:141-185`). Live, three request and response pairs crossed stdin and stderr about a second apart, while stdout carried a separate stream.
+- **Options.**
+  - **B1, a stdio relay.** It needs no Workcell change. A small static wrapper in a read-only cache runs as Claude Code's parent and as its stdio MCP server, and carries MCP over the run's stdio. The host names the node by the run whose pipes it owns. Only the channel was tested live.
+  - **B2, a declared host service over vsock.** It is the smallest upstream change. A `[[service]]` table in the user's `config.toml` only, with `name`, `port`, and `socket`, would let the relay dial a named unix socket on the host instead of an address. It needs an I4 exception like I7's cache exception (`docs/threat-model.md:90-92`), an escape test, and as many product lines deleted elsewhere. The fit check estimated 30 to 50 product lines, unmeasured.
+- **Effect.** ADR-021 builds B1 and names B2 as the preferred later path.
 
-## 2. Remote Control in prompt mode
+## 2. Remote Control
 
-- Workcell's argument policy allows `--remote-control` and the `remote-control` subcommand (`adapters/claude/adapter.toml:64-65`, `internal/providerpolicy/providerpolicy.go:145-152`).
-- Prompt mode puts `--permission-mode default` before the person's arguments (`runtime/container/provider-wrapper.sh:430-431,492-494`). Whether Claude Code accepts that order with the subcommand is unknown.
-- Workcell lists no Remote Control endpoints. Claude's allowed egress is `api.anthropic.com`, `claude.ai`, and `console.anthropic.com` on 443 (`adapters/claude/adapter.toml:37`).
-- **Spike.** Launch with `--agent-autonomy prompt` and `--remote-control`, pair from the phone, then read the session's `egress-deny.jsonl` for refused hosts.
+- v2 has no autonomy modes and no argument policy, so `--remote-control` passes through.
+- Remote Control needs a claude.ai login. v2 supports no subscription sign-in for any provider (`docs/providers.md:28-29`). A `signin:` source is proven only against the suite's test endpoint, and the broker holds its tokens for one session (`internal/proxy/signin.go:20`). The claude.ai requirement comes from Claude Code's docs and wasn't re-read in this check.
+- **Not run.** It needs the maintainer's claude.ai login and phone.
+- **Effect.** Remote Control waits until v2 supports a subscription sign-in (ADR-021).
 
 ## 3. Two runs with different allowlists
 
-- `--colima-profile` picks the profile per launch (`scripts/workcell:9689-9692`), and a profile is bound to one workspace (`scripts/workcell:10271-10279`).
-- Within one profile, the iptables rules are profile-wide, and the last launch replaces them for every container, even with the proxy (`docs/injection-policy.md:362-379,401`).
-- Each profile is its own VM, by default with 4 CPUs, 8 GiB of memory, and 60 GiB of disk (`runtime/profiles/strict.env:1-4`), plus its own prepared image.
-- **Spike, run on 2026-12-11.** Two strict launches at once, on two throwaway repos and so two profiles. One allowed `example.com:443` and the other `example.org:443`. The second VM had 2 CPUs and 4 GiB of memory.
-  - The runs overlapped for 23 seconds. Each got HTTP 200 from its own host and no connection to the other's.
-  - The new profile's first launch, which created the VM and prepared its image, took 126 seconds. The two runs together took 64 seconds.
-  - With both VMs running lightly loaded, their processes used 3.7 GiB of resident memory in total. This doesn't measure an agent under real load.
-  - These runs used Workcell's debug-command path, which keeps the same network policy.
-- **Effect.** FR-RN-1's condition holds, so Grapple can run sandboxes at once, each in its own profile. Two costs set the limit. Each VM takes memory, and Workcell binds a profile to one workspace path, so a fresh clone path per run means a new VM and a fresh image build on every run. ADR-007 records this as an open question.
+- Each `workcell run` is its own supervisor process, with its own proxy, resolver, broker, and VM (`cmd/workcell/run_vm.go:42-66,263-308`).
+- `--allow` applies to one run, and a repository can't add an entry (`docs/policy.md:90-91`). A session is a directory, with no daemon or registry (`cmd/workcell/session.go:22-24`).
+- **Live, 2026-12-12.** Two sessions overlapped, both `running` in `workcell ls`.
+  - A, with `--allow example.com:80`, got `HTTP/1.1 200 OK` from example.com and no DNS answer for example.org. B, with `--allow example.org:80`, got the reverse.
+  - A session started in 0.36 seconds, measured with `time`.
+  - An idle session used 50 MB of supervisor RSS and 121 MB of VM process RSS, measured with `ps`, at the 1 GiB default.
+- **Effect.** FR-RN-1's condition holds. Memory sets the limit on runs at once. A new session costs less than a second, against 126 seconds for a new v1 profile.
 
 ## 4. Excluding web fetch and search
 
-- Workcell allows `--tools` and `--disallowed-tools` (`adapters/claude/adapter.toml:56-57,68`), checks Claude arguments only against a denylist (`internal/providerpolicy/providerpolicy.go:129-177`), and passes them to Claude unchanged (`runtime/container/provider-wrapper.sh:491-494`).
-- **Spike, run on 2026-12-11.** Two foreground launches in strict mode with a read-only container, on a throwaway repo, with Workcell at `d52dc8f8` running Claude Code 2.1.325. No login was staged, so the model was never called. Claude Code's first stream-json event, `system` `init`, lists the tools it offers the model, and it arrives before any API call.
-  - Without the flag, `init` listed 23 tools, including `WebFetch` and `WebSearch`.
-  - With `--disallowed-tools WebFetch,WebSearch`, `init` listed 21 tools, with neither.
-  - `--disallowed-tools` takes a variable number of values, so it swallows a prompt placed after it. The prompt has to come right after `-p`.
-  - Other results:
-    - Stream-json went to stdout and Workcell's messages to stderr.
-    - Workcell stopped the VM after each session.
-    - A later launch took 25 to 34 seconds, including 10 to 18 seconds to start the VM. The first launch also prepared the image, in 1 minute 36 seconds.
+- The command and its arguments reach the guest unchanged (`cmd/workcell/run_vm.go:127`).
+- **Live, 2026-12-12, with Claude Code 2.1.318.** `init` listed 23 tools, including `WebFetch` and `WebSearch`. Under `--disallowed-tools WebFetch,WebSearch`, it listed 21, with neither.
+- **Effect.** SR-9 can hold, with a check of `init` on every run (ADR-021).
 
 ## 5. Writing a git bundle the host reads
 
-- `/workspace` is the only durable writable host mount (`scripts/workcell:10378`, `docs/invariants.md:34-35`).
-- Workcell masks `.git/hooks`, `.git/config`, `.git/config.worktree`, `.git/worktrees`, and `.git/workcell-sessions` as read-only (`scripts/workcell:9254-9266`). Objects and refs stay writable.
-- **Effect.** The bundle is written where the agent can write, so the host treats it as untrusted input and fetches it with object checks (FR-EX-8).
+- The guest gets an ext4 copy of the directory, `.git` included (`internal/workspace/workspace.go:4-11`).
+- `workcell pull DIR` writes the newest session's work tree into any host directory. It leaves out every `.git` component and runs nothing (I8, `cmd/workcell/pull.go:55-79`, `cmd/workcell/pull_vm.go:32-44`, `internal/guest/walk.go:18`). So a bundle at a path outside `.git` reaches an empty staging directory.
+- The Debian slim guest has no `git`, `curl`, or `python3`. A read-only cache can supply them (`cmd/workcell/cache.go:17-19`).
+- **Live, 2026-12-12.**
+  - A setup session with `--cache tools:rw --allow deb.debian.org:80` downloaded 33 packages, 23 MB, in 31 seconds.
+  - A run with no network and `--cache tools` installed git 2.47.3, committed, and made `grapple.bundle`.
+  - `workcell pull` into an empty directory produced the bundle, and `git bundle verify` reported complete history. The pulled tree had no `.git`, and a hook planted in the guest stayed behind.
+- **Effect.** ADR-020 adds the tools cache, and ADR-016's bundle reaches the host by pull.
 
 ## 6. Planned settings and the first prompt
 
-- `--inspect` prints `key=value` lines but exits before endpoints are computed, so it omits `network_policy`, `endpoints`, `egress_enforcement`, and `credential_mode` (`scripts/workcell:6806-6856,10133-10137`).
-- `--dry-run` prints the launch summary, with those fields, on stderr and exits before Colima starts (`scripts/workcell:10499-10545`).
-- The summary's `egress_enforcement` is derived from settings, not measured after the rules apply. A failed proxy start stops the launch (`scripts/workcell:10727-10728`).
-- The session record from `workcell session show` also carries `egress_enforcement` (`internal/host/sessions/sessions.go:65`).
-- Workcell has no flag to hold the first prompt. A detached `workcell session start` with no prompt, then `session show`, then `session send` (`scripts/workcell:4397-4470`) lets Grapple check before the agent gets its task.
-- **Spike results, from the question 4 launches.**
-  - Foreground launches write a session record. It holds `egress_enforcement`, `credential_mode`, the profile, the mode, and the assurance labels, but not the endpoints or the autonomy.
-  - The `launch` event in the profile's audit log holds every field the dry run shows, including `network_policy`, `endpoints`, and `agent_autonomy`, and it is hash-chained.
-  - Workcell signs the audit chain only when a session ends (`scripts/workcell:3641`), so `workcell session verify` works only after a run stops. It passed on a finished spike session.
-- **Fault injection, run on 2026-12-11.** A sandbox requested `api.anthropic.com` every few seconds, and the host stopped its proxy container, `wc-egress-<session id>`, partway through.
-  - Every request after the stop failed. The agent's container kept running on the session's internal network, which has no other way out.
-  - Workcell didn't notice. The session exited 0, its record still showed `egress_enforcement=proxy`, and the audit log had no event for the proxy's exit.
-  - The proxy's exit was visible on the profile's Docker socket.
-- **Effect.** FR-RN-5 uses `--dry-run` before launch, the `launch` audit record while the run is live, and `workcell session verify` after it stops. Grapple also watches the run's proxy container and stops the run if it exits, because Workcell won't.
+- `workcell explain` takes the run's flags. It prints the workspace mode, the caches, every allowed host and port, and each secret binding, and it starts nothing (`cmd/workcell/explain.go:17-51,116-139`). It prints text only.
+- The v1 failures FR-RN-5 checked for can't happen. v2 has no modes or profiles, the proxy is always on, and the guest has no network device.
+- On macOS the VM, proxy, resolver, and broker share one process (`docs/adr/accepted/001-vmm.md:37-41`). I11, fail closed, is in the macOS gate (`escape/enforced-macos.txt`).
+- The audit log holds no launch summary. `session_start` holds only a time and an event name (`internal/audit/audit.go:41-65`, `cmd/workcell/log.go:166-195`). Grapple sees the scope as planned, not as started.
+- The first prompt can be held, because stdin is relayed without a terminal. `verify` works on a live session.
+- **Live, 2026-12-12.**
+  - The log held only `{"event":"session_start"}`.
+  - A guest blocked on `read` for 5 seconds until the host wrote the prompt.
+  - `verify` printed `intact` while the session ran.
+  - After SIGKILL to a supervisor, no VM process remained, and `verify` reported "incomplete: the session's end was not recorded".
+- **Effect.** ADR-021 checks `explain` before launch, holds the prompt until `verify` passes on the live session, and verifies again after the run stops. It records the as-started gap.
 
 ## 7. The broker and a different credential
 
-- The proxy swaps only a header that is exactly the placeholder, and forwards any other value unchanged (`internal/egressproxy/terminate.go:324-342`). A unit test asserts this (`internal/egressproxy/terminate_test.go:135`).
-- **Effect.** A node holding its own key could reach a brokered host with it. Phase 4 needs a Workcell change that refuses a brokered header whose value isn't the placeholder.
+- The proxy swaps only a header value in a placeholder form. It passes any other value in the bound header unchanged (`internal/proxy/terminate.go:385-405`), and a unit test asserts this (`internal/proxy/terminate_test.go:123`).
+- **Effect.** A node holding its own credential could use it at a bound host. Phase 4 needs a Workcell change that refuses a bound header whose value isn't the placeholder.
 
 ## 8. A separate macOS user
 
-- Workcell derives home and state from the invoking user ID, not from `$HOME` (`scripts/lib/trusted-docker-client.sh:22-79`), and needs no host `sudo` or LaunchAgent.
-- The Workcell tree must be owned by the running user or root, and not writable by group or others (`scripts/workcell:100-113`). An install owned by the person fails for the daemon's user.
-- The credential broker reads the invoking user's login Keychain (`internal/credbroker/cli.go:216-251`).
-- Anyone who can reach a profile's Docker socket can enter its containers (`scripts/workcell:4440-4446`). That socket sits under the invoking user's home.
-- **Spike.** Install Workcell root-owned, launch as the daemon's user, confirm the person's account can't reach the Docker socket, and repeat from launchd with no GUI session to test the VM start and Keychain access.
+- v2 has no daemon and no Docker socket. The VM runs inside the `workcell` process, and `workcell stop` signals the supervisor's pid (`cmd/workcell/session.go:162-192`).
+- The attach socket sits in a 0700 temporary directory under the user's `TMPDIR` (`cmd/workcell/run_vm.go:142,244`). Data and config live under the invoking user's home (`cmd/workcell/data.go:19-32`), and a `keychain:` source reads that user's login keychain (`docs/policy.md:124`).
+- Unknown: whether Apple's Virtualization framework starts a VM for a user with no GUI session, such as a launchd job.
+- **Not run.** Creating the user and a launchd job needs administrator authentication.
+- **Spike.** Install Workcell where only the daemon's user or root can write, run a session as the daemon's user from launchd, confirm the person's account can't signal its supervisor or reach its attach socket, and check keychain access.
 
 ## Session state and resume (ADR-017)
 
-- `HOME` and `CODEX_HOME` sit on a 1 GiB tmpfs at `/state` (`scripts/workcell:10351,10368-10369`). Workcell rebuilds the provider home at every launch and writes nothing back (`docs/adapter-control-planes.md:9-18`).
-- Claude Code transcripts and Codex sessions live in that home, so they vanish when the sandbox stops.
-- The staged login is copied into the same writable tree as the session state (`runtime/container/home-control-plane.sh:1607,1617-1620`).
-- `copies` can't write under `~/.claude`, `~/.codex`, `~/.claude.json`, or `~/.mcp.json` (`runtime/container/home-control-plane.sh:1339-1380`), so Grapple can't stage a saved session back in.
-- **Effect.** Resuming a session in a new sandbox (FR-EX-9, FR-GR-10) doesn't work on Workcell as it is, and FR-EX-10, which keeps session state apart from the login, can't hold. Resume works only while a detached session's container stays alive. ADR-017 starts with handoff resume and proposes a Workcell change that exports transcripts apart from the login, for native resume later.
+- The guest holds placeholders, never a login, so session state is apart from the login by construction (`docs/policy.md:134-139`).
+- `HOME=/root` sits on a tmpfs overlay and is lost with the VM (`cmd/workcell/run_vm.go:127`, `cmd/workcell-init/root.go:174-177`). `CLAUDE_CONFIG_DIR` can point anywhere.
+- **Route 1.** A writable named cache persists across sessions (`cmd/workcell/cache.go:17-19`). The host never mounts or reads a cache, so Grapple can't check what's in it.
+- **Route 2.** The config directory sits in the workspace. Grapple pulls the tree into a staging directory and copies only the transcript into the next session's directory (`cmd/workcell/pull_vm.go:32-44`). This meets FR-EX-10.
+- **Live, 2026-12-12.**
+  - Route 1: a new VM with `--cache node1:rw` resumed with the same `session_id`.
+  - Route 2: `workcell pull` brought `.gs/claude/projects/-workspace/<id>.jsonl` to the host. A new copy holding only that file resumed with the same `session_id`.
+  - Neither made a model turn, since no credential was staged.
+- **Effect.** ADR-022 uses route 2.
+
+## Other findings
+
+- **Claude on a subscription.** v2 documents API keys only (`docs/providers.md:21,28-29`).
+  - A long-lived OAuth token from `claude setup-token`, bound as a static `[[secret]]` with `header = "authorization"` and `env = "CLAUDE_CODE_OAUTH_TOKEN"` (`docs/policy.md:24-47`), reached Anthropic with the value swapped in.
+  - Unnarrowed, the binding lets the guest use the token on any `api.anthropic.com` path. With `path = "/v1/"`, the proxy refused six Claude Code requests outside `/v1/` (`internal/proxy/terminate.go:385-397`).
+  - Live with a dummy token, the unnarrowed binding got "401 OAuth access token is invalid". The narrowed one got six `binding_mismatch` denials, then two `secret granted` records on `/v1/`.
+  - A real token wasn't tried. ADR-021 depends on that check.
+- **Codex.** `workcell update codex` fails, because the pin has no release (`pins/codex.json:27`). A ChatGPT login needs a sign-in flow v2 hasn't tested against a real provider, and the broker holds sign-in tokens for one session only (`docs/providers.md:69-75`, `internal/proxy/signin.go:20`). Codex on an API key needs its binary in a tools cache.
+- **Root in the guest.** Commands run as uid 0 (`README.md:33-36`). Claude Code refuses `--dangerously-skip-permissions` and `--permission-mode bypassPermissions` as root. `useradd`, `chown -R` on the copy, and `runuser -u agent` work, and so does `IS_SANDBOX=1`. Live, `init` showed `"permissionMode":"bypassPermissions"` under both.
+- **macOS assurance.** v2's macOS gate enforces I2, I3, I4, I6, I7, I8, I11, I12, and P1. I1, I5, I9, I10, I13, and I14 have no passing macOS test (`docs/threat-model.md:47-48`, `escape/enforced-macos.txt`). The macOS gate path wasn't run when `CONTRIBUTING.md:28-29` was written. The README says the macOS network path isn't there (`README.md:96-97`), but networking worked in every live run.
+- **Upstream budget.** Product code is at 15000 of 15000 lines, and test code at 28495 of 28500, as `scripts/check.sh` printed in a live run (`scripts/check.sh:116-117`). A new option must replace an old one or cite a defect that reached a user (`CLAUDE.md:21-23`). An upstream change has to delete as many lines as it adds.
+- **Install.** The `v2.0.0` release ships `workcell-darwin-arm64` and `guest-arm64.img` but no kernel, and `pins/` has no kernel row (`cmd/workcell/data.go:131-138`). Provider CLIs arrive through the signed channel at session start. The second session installed Claude Code 2.1.318 and Copilot CLI 1.0.105. The README's "nothing is released" (`README.md:14`) and `CLAUDE.md`'s `_legacy/` (`CLAUDE.md:10-11`) are stale at this commit.
+- **Cleanup.** `workcell stop` and a killed supervisor each left a temporary VMM directory, and `workcell rm` removed both (`cmd/workcell/session.go:22-24`).
+
+## Checks not run
+
+- **A real Claude subscription token through the placeholder binding.** It needs the maintainer's login, and it raises the provider-terms question in the plan's risks.
+- **Remote Control.** It needs a claude.ai login and the phone.
+- **Workcell under a separate macOS user and from launchd.** It needs administrator authentication.
+- **A Codex ChatGPT sign-in.** It needs a login, and Workcell has no Codex release.
+- **A full model turn.** It needs a real credential.
+- **Workcell's macOS escape suite, `GATE_MACOS=1`.** It needs root-made `lo0` aliases, `pf` rules, and a root-owned bind helper (`escape/sandbox/workcell_darwin.go:35`).
+- **Question 7 live.** The source and the unit test's table settle it.

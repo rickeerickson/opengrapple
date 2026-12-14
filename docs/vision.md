@@ -1,7 +1,7 @@
 # Grapple vision
 
 - Status: Draft
-- Updated: 2026-12-11
+- Updated: 2026-12-14
 - Related: [requirements.md](requirements.md), [plan.md](plan.md), [architecture.md](architecture.md)
 
 ## Summary
@@ -34,7 +34,7 @@ Checked on 2026-12-09. Vendor features change quickly, so the plan checks them a
 | Codex remote connections | A phone can start and approve Codex work when the ChatGPT desktop app is the host. The CLI's `remote-control` command is experimental. | [Remote connections](https://learn.chatgpt.com/docs/remote-connections), [CLI commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli) |
 | Codex plugin for Claude Code | Adds Codex reviews and tasks to Claude Code. | [openai/codex-plugin-cc](https://github.com/openai/codex-plugin-cc) |
 | GitHub Agent HQ | Runs Claude and Codex agents from GitHub, including GitHub Mobile. It bills through GitHub Copilot usage, not the person's Claude or ChatGPT subscriptions. | [GitHub docs](https://docs.github.com/en/copilot/concepts/agents/about-third-party-coding-agents) |
-| Workcell | Runs Codex, Claude Code, Copilot CLI, and Gemini in a hardened container inside a Colima VM on Apple Silicon macOS, with fail-closed `host:port` egress through a per-session proxy. It brokers API keys in proxy sessions so they never enter the container, and keeps OAuth logins inside the container. Agents run with their prompts off by default, and a prompt mode exists. It blocks plugins, hooks, settings files, and permission-prompt tools, and admits MCP configuration only through a reviewed input. | [Workcell](https://github.com/omkhar/workcell) |
+| Workcell | Runs Claude Code, Codex, Copilot CLI, Gemini, or any command in a short-lived microVM per session, on Apple Silicon macOS or on Linux amd64 with KVM. The guest gets a copy of the working directory and is never trusted. An always-on proxy on the host enforces `host:port` egress, answers DNS, and swaps in API keys, so the guest holds only placeholders. It has no modes or argument policy, and doesn't support subscription sign-in yet. | [Workcell](https://github.com/omkhar/workcell) |
 
 ## Users
 
@@ -111,8 +111,8 @@ A node moves through `pending`, `running`, and `waiting` (on gates, children, or
 
 ### Enforced outside the harness
 
-- **Sandbox per run.** Workcell strict mode runs each harness as a non-root user in a hardened container. Grapple's runs on the Mac share one Colima VM and one Colima profile that only Grapple uses. Each container mounts only the run's clone and its staged inputs, and the container is read-only to package managers. A launch replaces the allowlist for every container in the profile, so Grapple runs one sandbox at a time unless Workcell can give each run its own allowlist (fit question 3 in [plan.md](plan.md#phase-1-design)). If Workcell allows it, Workcell and the profile run under the gate service's macOS user, so the person's own processes can't change a live run. From Phase 4, Linux runners use the sandbox ADR-018 designs.
-- **Egress.** Workcell's firewall drops all egress except allowlisted `host:port` entries, routes egress through a per-session proxy, and resolves DNS through that proxy. Grapple checks Workcell's planned settings before launch and its launch summary as the run starts, and stops the run on any mismatch with the run's scope.
+- **Sandbox per run.** Workcell runs each harness in its own microVM, with a copy of the run's clone and a read-only tools cache, and nothing else from the host (ADR-020, proposed). Grapple's launch wrapper runs the harness as a non-root user. Runs at once each get their own VM and allowlist. If Workcell allows it, Workcell runs under the gate service's macOS user, so the person's own processes can't change a live run. From Phase 4, Linux runners use the sandbox ADR-018 designs.
+- **Egress.** The guest has no network device, and vsock is its only channel to the host. Workcell's proxy on the host allows only listed `host:port` entries, answers DNS only for them, and refuses every host and private address. Grapple checks Workcell's planned scope before launch, refuses the run on any mismatch with the run's scope, and holds the task until the live session's audit log verifies.
 - **Work import.** Work leaves the sandbox only as a git bundle made inside it. The host fetches the bundle into a repo it owns, with object checks, into a ref namespace for that run. It never runs git against a repo a node wrote, so hooks and config a node plants never run on the host. The next run clones from the host-owned repo.
 - **Fail closed.** If Workcell can't confirm the boundary, the run doesn't start, or stops at once. If the gate service is unavailable, pending approvals are denied.
 
@@ -125,14 +125,14 @@ A node moves through `pending`, `running`, and `waiting` (on gates, children, or
 
 ### Accepted risks until Phase 4
 
-Workcell keeps OAuth logins inside the sandbox, so a node can use and copy its harness login. Workspace data can also leave through the provider API. Workcell's proxy checks only the TLS server name on hosts it doesn't decrypt, so other origins behind an allowed CDN host stay reachable through domain fronting ([Workcell residual risks](https://github.com/omkhar/workcell/blob/main/docs/security/credential-broker-residual-risk.md)). When a run uses Remote Control, any device signed in to the person's claude.ai account can send that session messages and answer its prompts, outside Grapple's record and Signal's device check. Every coding node therefore holds private data, a provider connection, and a portable login. The plan accepts this risk until Phase 4 brokers logins, with limits:
+Workcell gives the guest only a placeholder for the harness credential and swaps in the real value at its proxy, so a node can use the credential while it runs but can't copy it out (ADR-020). Workspace data can still leave through the provider API. When a run uses Remote Control, any device signed in to the person's claude.ai account can send that session messages and answer its prompts, outside Grapple's record and Signal's device check. Every coding node therefore holds private data and a provider connection it can use with the person's account. The plan accepts this risk until Phase 4, with limits:
 
-- One harness login per sandbox.
+- One harness credential per sandbox.
 - No untrusted input. Runs work only on the person's own repos, with no web fetch or search tools and no package registries. Claude Code's web search runs on Anthropic's side, past the egress allowlist, so the run excludes it. A task that needs untrusted input doesn't run under Grapple until then.
-- Each run records which login it used and how the login reached the sandbox.
-- When brokered logins replace the portable ones, the person rotates every login used.
+- Each run records which credential it used and how it was bound.
+- Once Phase 4 brokers logins on every runner, the person rotates every credential Grapple used.
 
-From Phase 4, no sandbox holds a portable login. Runs move to brokered credentials, through Workcell's API-key broker or through OAuth brokering in Workcell or [Warden](https://github.com/rickeerickson/warden) (ADR-006). API keys bill per token and don't support Remote Control, so ADR-006 records the option the person takes and its cost.
+From Phase 4, every runner brokers credentials, through Workcell or [Warden](https://github.com/rickeerickson/warden) (ADR-006), so no sandbox on any runner holds a portable login. API keys bill per token and don't support Remote Control, so ADR-006 records the option the person takes and its cost.
 
 ### Graph rules
 
@@ -188,10 +188,10 @@ For the finished product:
 
 ## Proof of concept
 
-The proof of concept is plan Phase 3, local mode. Phases 1 and 2 design it and test its experience first. It runs for one person on an Apple Silicon Mac, the only host Workcell launches on. It costs nothing beyond the person's existing Claude and ChatGPT subscriptions and a phone number for the Signal bot.
+The proof of concept is plan Phase 3, local mode. Phases 1 and 2 design it and test its experience first. It runs for one person on an Apple Silicon Mac. It costs nothing beyond the person's existing Claude and ChatGPT subscriptions and a phone number for the Signal bot.
 
 - **Runtimes.** The `claude` and `codex` CLIs on the person's subscriptions, one login per sandbox. A direct-API adapter can replace a CLI adapter later behind the same runtime interface.
-- **Sandbox.** Workcell strict mode with a read-only container.
+- **Sandbox.** Workcell v2, with a microVM per run (ADR-020).
 - **Phone.** Signal for notices, stops, and low-risk approvals, and Remote Control for Claude Code prompts where it works inside Workcell. High-risk grants go to the host CLI with Touch ID. signal-cli connects out, so the Mac needs no public address.
 - **Waiting.** A CLI run ends when its turn ends. A node that waits ends its turn, Grapple stops its sandbox, and Grapple resumes the node in a new sandbox once every blocker resolves, from its own transcript where the sandbox carries one and from a handoff otherwise (ADR-017).
 - **Not in the proof of concept.** Containers for Grapple's own services; remote runners, including a cloud VM; the server and the mobile/web client; the credential broker; local models through Ollama; the knowledge graph; direct-API adapters; and multi-tenancy.

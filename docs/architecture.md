@@ -1,7 +1,7 @@
 # Grapple architecture
 
 - Status: Draft
-- Updated: 2026-12-11
+- Updated: 2026-12-14
 - Related: [vision.md](vision.md), [requirements.md](requirements.md), [plan.md](plan.md), [ADRs](adr/README.md)
 
 This doc shows how Grapple's parts fit together in local mode and server mode, where the trust boundaries sit, and how a node moves through its life. It names parts and the connections between them. ADRs hold the mechanisms, and a choice whose ADR isn't accepted yet is marked as proposed.
@@ -14,11 +14,11 @@ This doc shows how Grapple's parts fit together in local mode and server mode, w
 | Control plane | Holds the event log, the scheduler, the gate service, and the API. Every other part reads state through it. | In local mode, inside the daemon. In server mode, a container on an always-on host. |
 | Runner | Starts and stops sandboxes for nodes on one host, stages each node's scope, runs the adapters, and serves each node's MCP endpoint. | The Mac runner, inside the daemon in local mode. Linux runners from Phase 4. |
 | Daemon (`grapple serve`) | Local mode's one process, holding the control plane and the Mac runner (ADR-004). | A separate macOS user |
-| Sandbox | One per run, holding the clone, one harness login, and the harness. | On the Mac, a Workcell container in Grapple's Colima profile. On Linux runners, the sandbox ADR-018 designs. |
+| Sandbox | One per run, holding a copy of the clone, the harness, and a placeholder for one harness credential. | On the Mac, a Workcell v2 microVM, one per `workcell run` process (ADR-020, proposed). On Linux runners, the sandbox ADR-018 designs. |
 | Adapter | Wraps a harness CLI in the runtime interface (FR-HA-1) and turns its output into events. | The runner, outside the sandbox |
-| MCP endpoint | One per node, exposing `spawn`, `wait`, `request_capability`, and `report_result` (FR-MCP-1), and passing calls to the control plane. | The runner's host, reachable from the sandbox on one allowlisted `host:port` |
+| MCP endpoint | One per node, exposing `spawn`, `wait`, `request_capability`, and `report_result` (FR-MCP-1), and passing calls to the control plane. | The runner, reached over the run's stdin and stdout through Grapple's relay in the sandbox (ADR-021, proposed) |
 | Gate channels | The host CLI, Signal through signal-cli, and in server mode the mobile/web client (FR-GC-1). | signal-cli runs beside the gate service. |
-| Credential broker | From Phase 4, adds credentials at the egress proxy so they never enter a sandbox (FR-CR-2). | Each runner, through Workcell or Warden (ADR-006) |
+| Credential broker | Adds credentials at the egress proxy so they never enter a sandbox (FR-CR-2). On the Mac, Workcell v2's proxy does this from Phase 3 (ADR-020, proposed). | Each runner, through Workcell or Warden (ADR-006) |
 
 ## Local mode
 
@@ -39,19 +39,19 @@ flowchart TB
       subgraph daemon["grapple serve"]
         api["API on a local socket"]
         cp["Event log, scheduler,<br/>gate service"]
-        runner["Mac runner<br/>and adapters"]
-        mcp["MCP endpoints<br/>on the Colima interface"]
+        runner["Mac runner, adapters,<br/>and MCP endpoints"]
       end
       signalcli["signal-cli"]
       repos[("Host-owned repos")]
-      workcell["Workcell launcher"]
-    end
-    subgraph vm["Colima VM, Grapple's profile"]
-      subgraph box["Workcell sandbox, one per run"]
-        harness["claude or codex<br/>with one login"]
-        clone[("Clone")]
+      rundirs[("Run directories<br/>and staging")]
+      subgraph wc["workcell run, one process per run"]
+        proxy["Proxy, resolver,<br/>and secret broker"]
+        subgraph box["microVM"]
+          wrapper["Grapple's launch<br/>wrapper and relay"]
+          harness["claude or codex, non-root,<br/>placeholder credential"]
+          clone[("Copy of the clone")]
+        end
       end
-      proxy["Egress proxy<br/>and firewall"]
     end
   end
   providers["Anthropic and OpenAI APIs"]
@@ -61,14 +61,15 @@ flowchart TB
   other --x|"no access, SR-8"| daemonuser
   api --> cp
   cp --> runner
-  runner -->|"launch, check settings, stop"| workcell
-  workcell --> box
-  repos -->|"clone per run"| clone
-  clone -->|"git bundle out"| repos
-  harness -->|"Grapple tool calls"| mcp
-  mcp --> cp
-  harness --> proxy
-  proxy -->|"allowlisted host:port only"| providers
+  runner -->|"explain, run, verify, pull, rm"| wc
+  runner <-->|"stdin and stdout over vsock,<br/>events and MCP calls"| wrapper
+  wrapper --> harness
+  repos -->|"clone per run"| rundirs
+  rundirs -->|"copied in at start"| clone
+  clone -->|"bundle, by workcell pull"| rundirs
+  rundirs -->|"bundle fetched with object checks"| repos
+  harness -->|"vsock only"| proxy
+  proxy -->|"allowlisted host:port only,<br/>credential swapped in"| providers
   cp <--> signalcli
   signalcli -->|"connects out"| signalsrv
   signalsrv <--> sigapp
@@ -78,9 +79,12 @@ flowchart TB
 Trust boundaries in local mode:
 
 - **Phone to Grapple.** Signal carries notices, stops, and low-risk approvals. Grapple accepts a reply only as a quote-reply carrying the message's single-use code, from the pinned primary device (FR-GC-4). Signal can show a high-risk gate but can't approve it (FR-GT-7).
-- **Person's user to the daemon's user.** macOS user separation keeps the person's other processes, including agents they run outside Grapple, away from signal-cli, the default scope, and the gate service (SR-8). A host CLI decision counts only with a Touch ID signature (FR-CLI-3). If fit question 8 shows Workcell can't run under the daemon's user, Workcell and the VM run under the person's user, and the [threat model](threat-model.md) records what that exposes (TM-18).
-- **Daemon to sandbox.** Workcell's container is the boundary. The sandbox reaches only the provider endpoints for its harness and its node's MCP endpoint (FR-EX-2). Workcell's default egress proxy refuses private addresses, including the one the MCP endpoint listens on, so ADR-007 decides how that path works ([workcell-fit.md](workcell-fit.md)). Work leaves only as a git bundle that the daemon fetches with object checks, and the daemon never runs git in a repo a node wrote (FR-EX-8).
-- **Sandbox to providers.** Until Phase 4, a node holds a portable login and can send workspace data through the provider API. SR-9 states the limits on that accepted risk.
+- **Person's user to the daemon's user.** macOS user separation keeps the person's other processes, including agents they run outside Grapple, away from signal-cli, the default scope, and the gate service (SR-8). A host CLI decision counts only with a Touch ID signature (FR-CLI-3). If fit question 8 shows Workcell can't run under the daemon's user, Workcell and its microVMs run under the person's user, and the [threat model](threat-model.md) records what that exposes (TM-18).
+- **Daemon to sandbox.** Each run's microVM is the boundary (ADR-020, proposed).
+  - The guest has no network device, and vsock is its only channel to the host. Workcell's proxy on the host lets it reach only the provider endpoints for its harness (FR-EX-2), and refuses every host address ([workcell-fit.md](workcell-fit.md#1-mcp-configuration-reaching-a-host-endpoint)).
+  - The node reaches its MCP endpoint over the run's stdin and stdout, which the runner owns. The runner treats both streams as guest-written input (ADR-021, proposed).
+  - Work leaves only through `workcell pull` into an empty staging directory, as a git bundle the daemon fetches with object checks. The daemon never runs git in a repo a node wrote (FR-EX-8).
+- **Sandbox to providers.** The guest holds only a placeholder, and Workcell's proxy swaps in the real credential on the way out (ADR-020, proposed). Until Phase 4, a node can use that credential while it runs and can send workspace data through the provider API. SR-9 states the limits on that accepted risk.
 - **Remote Control.** Claude Code's prompts can reach the Claude app through Anthropic. Grapple doesn't see or log that path.
 
 ## Server mode
@@ -176,7 +180,7 @@ stateDiagram-v2
 
 ## Wait and resume
 
-A parent spawns a child and waits for it. This order works even when Workcell allows only one sandbox at a time (FR-RN-1), because the parent's sandbox stops before the child's starts.
+A parent spawns a child and waits for it. The parent's sandbox stops during the wait, so a waiting parent holds no VM and no account slot (FR-EX-9).
 
 ```mermaid
 sequenceDiagram

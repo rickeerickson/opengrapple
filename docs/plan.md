@@ -1,7 +1,7 @@
 # Grapple project plan
 
 - Status: Draft
-- Updated: 2026-12-11
+- Updated: 2026-12-14
 - Related: [vision.md](vision.md), [requirements.md](requirements.md), [architecture.md](architecture.md)
 
 ## Approach
@@ -29,8 +29,8 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
 
 | Piece | Choice | Cost |
 | --- | --- | --- |
-| Host | The maintainer's Apple Silicon Mac, the only host Workcell launches on | Already owned |
-| Sandbox | Workcell strict mode, read-only container, in a Colima profile only Grapple uses | Free, Apache-2.0 |
+| Host | The maintainer's Apple Silicon Mac | Already owned |
+| Sandbox | Workcell v2 at `v2.0.0`, built from source, with a microVM per run (ADR-020) | Free, Apache-2.0 |
 | Models | `claude` and `codex` CLIs on personal subscriptions, one login per sandbox | Existing subscriptions |
 | Phone | Signal through signal-cli with its own phone number, plus Remote Control where it works inside Workcell | One phone number |
 | Phone to backend | None. signal-cli connects out. | None |
@@ -45,27 +45,32 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - A GitHub Actions workflow that runs the gate with pinned tool versions.
   - An ADR template and index under `docs/adr/`.
   - [architecture.md](architecture.md), with Mermaid diagrams for the parts and trust boundaries in local mode and in server mode, the node lifecycle, wait and resume, and the order of these phases.
-  - Every ADR needed by Phase 3 is accepted. That's 001 to 005, 007 to 009, 013, 015 to 017, and 019.
-  - [workcell-fit.md](workcell-fit.md), answering each fit question from Workcell's source.
+  - Every ADR needed by Phase 3 was accepted on Workcell v1. That's 001 to 005, 007 to 009, 013, 015 to 017, and 019. Workcell's maintainer replaced v1 with v2 on 2026-12-12, and ADR-020 to ADR-022 propose the move.
+  - [workcell-fit.md](workcell-fit.md), answering each fit question against Workcell v2, with live runs on the Mac.
   - [threat-model.md](threat-model.md), the local-mode STRIDE model with the Signal setup checklist, in draft, with no open Critical or High finding.
 - **Deliverables.**
-  - Every ADR the [decisions table](#decisions-to-record) needs by Phase 3, written up and accepted. That includes ADR-017, which answers the questions below, and ADR-019, which defines the API both modes serve.
-  - Answers to the Workcell fit questions below. [workcell-fit.md](workcell-fit.md) answers each one from Workcell's source. Live runs confirmed questions 1, 3, 4, and 6. Questions 2 and 8 and session resume remain. They need the maintainer's Claude login or administrator access.
+  - Every ADR the [decisions table](#decisions-to-record) needs by Phase 3, written up and accepted. That includes ADR-017, which answers the questions below, ADR-019, which defines the API both modes serve, and ADR-020 to ADR-022, which move the design to Workcell v2.
+  - Answers to the Workcell fit questions below. [workcell-fit.md](workcell-fit.md) answers each one against Workcell v2. Live runs on 2026-12-12 confirmed questions 1, 3, 4, 5, and 6 and session resume. Questions 2 and 8 remain. Question 2 needs the maintainer's claude.ai login and phone, and question 8 needs administrator access.
   - The local-mode STRIDE threat model (SR-5), with the Signal setup checklist (FR-GC-4), reviewed with no open Critical or High finding.
 - **Workcell fit questions.**
-  1. Can an MCP configuration staged through Workcell's `claude_mcp` input reach a stub Grapple endpoint on the host through an allowlisted `host:port`? The stub listens only on the Colima interface. Phase 3 graphs need this.
-  2. Does Remote Control work inside Workcell with `--agent-autonomy prompt`, and what egress does it need?
-  3. Can two runs with different allowlists run at once, e.g. with a Colima profile per run? Workcell applies the allowlist to a whole Colima profile, and the last launch replaces the rules for every container in it.
+  1. Can a node's harness, with the MCP configuration Grapple gives it, reach a stub Grapple endpoint on the host? Phase 3 graphs need this.
+  2. Does Remote Control work inside Workcell, and what egress does it need?
+  3. Can two runs with different allowlists run at once?
   4. Can a run exclude Claude Code's web fetch and search tools, e.g. with `--tools` or `--disallowed-tools`, which Workcell allows?
-  5. Can the sandbox write a git bundle to a mount the host reads?
-  6. Can Grapple read Workcell's planned launch settings before launch, and confirm egress enforcement before the agent gets its first prompt? From source, `--inspect` omits the egress settings, `--dry-run` prints them, and a detached session can hold the first prompt.
+  5. Can the sandbox write a git bundle that the host reads?
+  6. Can Grapple read Workcell's planned launch settings before launch, and confirm the boundary before the agent gets its first prompt?
   7. Does Workcell's credential broker refuse requests to a brokered host that carry a different credential? This matters once runs use brokered credentials in Phase 4.
-  8. Can Workcell and Grapple's Colima profile run under the gate service's macOS user, so the person's own processes can't enter a run's container or replace its firewall?
+  8. Can Workcell run under the gate service's macOS user, so the person's own processes can't change a live run or block a stop?
 - **When an answer is "no".**
-  - Questions 1, 4, 5, and 6 block Phase 3, because graphs, SR-9, work import, and FR-RN-5 depend on them. Each "no" needs a Workcell change, made in the Workcell repo, or a design change recorded in an ADR, before Phase 3 starts. Question 1 is "no", confirmed live. Claude Code ignores the staged MCP config, and the proxy refuses the host. That blocks 3b. ADR-007 asks Workcell for a two-part change, with a file relay that needs only the first part as the fallback.
-  - Session resume in a new sandbox is also "no" from source, because Workcell rebuilds the harness home at every launch. ADR-017 resumes a node from a handoff first, which needs no Workcell change, and natively once a proposed Workcell change exports transcripts.
+  - Questions 1, 4, 5, and 6 block Phase 3, because graphs, SR-9, work import, and FR-RN-5 depend on them. Each "no" needs a Workcell change, made in the Workcell repo, or a design change recorded in an ADR, before Phase 3 starts.
+  - Question 1 is "no" for reach, confirmed live. Claude Code loads the MCP config Grapple passes, but Workcell's proxy refuses every host address (I4). ADR-021 relays MCP over the run's stdin and stdout, a design change that needs no Workcell change. A declared host service in Workcell is the preferred later path.
+  - Question 4 is "yes", confirmed live.
+  - Question 5 is "yes" once a read-only tools cache supplies git, a design change in ADR-020.
+  - Question 6 is "yes", except that Workcell records no launch summary, so Grapple sees the scope as planned, not as started. ADR-021 records that gap.
+  - Session resume in a new sandbox is "yes" with no Workcell change. ADR-022 pulls the transcript and restages it.
+  - Question 2 waits until Workcell supports a subscription sign-in. Phase 3 doesn't depend on it.
+  - Question 3 is "yes", with a VM per run, so FR-RN-1 allows runs at once. Memory sets the limit (ADR-020).
   - Question 7 is "no", so Phase 4 needs a Workcell change before it brokers credentials.
-  - Question 3 is "yes" with a VM per run, so FR-RN-1 allows sandboxes at once. Memory and Workcell's profile per workspace set the limit (ADR-007).
   - On a "no" to question 8, the daemon stops runs through a helper running as the person, and the threat model records that the person's own processes can change a live run or block a stop.
 - **ADR-017 questions.** These come from the Codex review of an earlier revision of this plan. [ADR-017](adr/017-wait-resume-durable-execution.md), accepted, answers each one.
   1. Whether to build durable execution on SQLite with a job queue or on Temporal.
@@ -108,16 +113,18 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
 ### 3a. Runs
 
 - **Deliverables.**
-  - `grapple run --agent claude|codex`, one harness session in its own Workcell sandbox, on a clone of a host-owned repo, with one login and the default scope. Grapple runs one sandbox at a time unless fit question 3 showed a way to give each sandbox its own allowlist. It checks Workcell's planned settings before launch and the launch summary as the run starts, and stops the run on any mismatch. When the person wants phone prompts, the run uses Remote Control on its one session, not server mode, so no other session starts in the sandbox.
-  - The daemon, `grapple serve`, under a separate macOS user, with the gate service and signal-cli, and with Workcell and Grapple's Colima profile if fit question 8 allows. If the daemon's user runs Workcell, it also owns the host-owned repos and takes the person's work in as a git bundle, never running git in a repo the person's account owns.
+  - `grapple run --agent claude|codex`, one harness session in its own Workcell microVM, on a clone of a host-owned repo, with one credential and the default scope. Runs at once each get their own VM and allowlist (ADR-020). Grapple checks Workcell's planned scope with `workcell explain` before launch, refuses the run on any mismatch, and holds the task prompt until the live session's audit log verifies (FR-RN-5). When the person wants phone prompts, the run uses Remote Control on its one session, not server mode, so no other session starts in the sandbox.
+  - The daemon, `grapple serve`, under a separate macOS user, with the gate service and signal-cli, and with Workcell if fit question 8 allows. If the daemon's user runs Workcell, it also owns the host-owned repos and takes the person's work in as a git bundle, never running git in a repo the person's account owns.
   - The local API between the CLI and the daemon, per ADR-019.
+  - Setup that builds the pinned Workcell, fetches its kernel and root image by digest, installs the harness layer, and fills the read-only tools cache (ADR-020).
   - A per-run event log, per ADR-003.
   - `grapple import`, from a git bundle into a host-owned repo, with flagged files listed.
   - `grapple status`, `logs`, and `kill`.
   - Signal notices and stop commands.
 - **Exit.**
   - Signal channel tests pass against a fake signal-cli, covering a reply from a linked device, a reused code, a reply that quotes another message, and a changed identity key.
-  - Fault-injection tests: a run doesn't start, or stops at once, when Workcell reports the proxy off, the firewall not applied, a writable container, another Colima profile, or a launch scope other than the run's.
+  - Fault-injection tests: a run doesn't start when `workcell explain` shows a live workspace instead of a copy, a cache, host, port, or secret binding outside the run's scope, or a policy file other than the run's. The prompt isn't sent when `workcell verify` fails on the live session, and a run whose log fails `verify` after it stops isn't offered for import.
+  - Sandbox tests on the Mac against the pinned Workcell: a read outside the workspace copy fails, a connection outside the allowlist fails, the guest holds no credential bytes, and an edited audit log fails `verify` (ADR-020).
   - Signal latency is measured, and NFR-3's target is set from it.
   - Demo: a Claude run sends Signal notices, a quote-reply stops a later run, `grapple import` lists flagged files, and a Codex run reviews the imported branch.
 - **Requirements.** FR-RN-1 to FR-RN-6, FR-DP-1, FR-DP-2, FR-AC-3, FR-GC-1, FR-GC-3 to FR-GC-6, FR-EX-1, FR-EX-2, FR-EX-7, FR-EX-8, FR-CLI-1, FR-CLI-2, FR-CLI-4, FR-CLI-5, FR-CLI-7, FR-CLI-8, NFR-1, NFR-3, NFR-5, NFR-6, SR-1, SR-4, SR-5, SR-8, SR-9.
@@ -152,7 +159,7 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - Demo: a goal survives a Grapple restart and completes, and `grapple logs` shows the restart.
 - **Requirements.** FR-LC-3, FR-LC-5, FR-LC-6, NFR-2.
 
-When 3c exits, the proof of concept is done and local mode is complete. Portable logins stay in use, within SR-9's limits, until Phase 4 brokers them.
+When 3c exits, the proof of concept is done and local mode is complete. Sandboxes hold only Workcell placeholders for their credentials, and SR-9's limits apply until Phase 4.
 
 ## Phase 4: Containerized
 
@@ -218,8 +225,8 @@ These P3 items have no phase yet. Each one needs a phase that shows the need.
 | 001 | First user and when tenancy ships | Decided: solo developer first, with tenant fields from Phase 3 | Phase 3 |
 | 002 | How to represent capabilities and scope | Decided: own Go types, with the harness base from policy and the delegated part checked by `Covers`. Biscuit, UCAN, and macaroons get evaluated before Phase 4. | Phase 3 |
 | 003 | Event model | Decided: an append-only event log as the record, with views built from it, the same in both modes | Phase 3 |
-| 004 | Local process model | Decided: a local daemon (`grapple serve`) under a separate macOS user holds the gate service, signal-cli, and the default scope, and runs Workcell and Grapple's Colima profile if fit question 8 allows. The CLI talks to it. | Phase 3 |
-| 005 | Sandbox backend | Decided: Workcell strict mode on the Mac, behind a backend interface, with a Linux sandbox added in Phase 4 (ADR-018) | Phase 3 |
+| 004 | Local process model | Decided: a local daemon (`grapple serve`) under a separate macOS user holds the gate service, signal-cli, and the default scope, and runs Workcell and its microVMs if fit question 8 allows. The CLI talks to it. | Phase 3 |
+| 005 | Sandbox backend | Decided: Workcell strict mode on the Mac, behind a backend interface, with a Linux sandbox added in Phase 4 (ADR-018). ADR-020 proposes to supersede it for Workcell v2. | Phase 3 |
 | 006 | Credential broker | Proposed: brokered OAuth logins and API keys, through Workcell's broker or Warden, with changes made in their repos | Phase 4 |
 | 007 | Claude Code integration | Decided: each run is a headless foreground Workcell launch with stream-json output and web tools excluded. Grapple checks `--dry-run` before launch, the `launch` audit record and the proxy container during the run, and the signed audit chain after. Nodes reach Grapple's MCP server through a two-part Workcell change, with a file relay as the fallback. | Phase 3 |
 | 008 | Who picks a child's harness and model | Decided: the parent proposes, and policy approves or rejects with a reason. Grapple never substitutes a model quietly. | Phase 3 |
@@ -234,19 +241,22 @@ These P3 items have no phase yet. Each one needs a phase that shows the need.
 | 017 | Wait, resume, and durable execution | Decided: SQLite in the daemon for the event log and jobs. A resumed node starts from a handoff Grapple records, and resumes its own session once a proposed Workcell change exports transcripts apart from the login. | Phase 3 |
 | 018 | Linux runner sandbox | Proposed: a Linux sandbox for runners, starting with the Azure VM deferred from the proof of concept | Phase 4 |
 | 019 | Deployment modes and API | Decided: one `grapple` binary with a control plane and a runner, picked by subcommand. In local mode, one native daemon on the Mac runs both and serves a versioned API on a local socket. In server mode, the control plane runs as a container and serves the same API over Tailscale with HTTPS, and runners connect out to it. A local event log moves to a server by export and import. | Phase 3 |
+| 020 | Sandbox backend on Workcell v2 | Proposed: Workcell v2 at `v2.0.0`, built from source, with a microVM per run behind the backend interface. The guest gets a copy of the clone, a read-only tools cache, and placeholder credentials, and work comes back through `workcell pull`. Supersedes ADR-005. | Phase 3 |
+| 021 | Claude Code integration on Workcell v2 | Proposed: each run is one `workcell run` with Claude Code headless, the prompt on stdin, and web tools excluded. Grapple checks `workcell explain` before launch and `workcell verify` during and after. Nodes reach Grapple's MCP server over a stdio relay on the run's stdin and stdout. Supersedes ADR-007. | Phase 3 |
+| 022 | Wait, resume, and durable execution on Workcell v2 | Proposed: ADR-017's design, with native resume through `workcell pull` and restaging only the transcript, a node stopped when its `workcell run` process exits, and crash fencing through `workcell ls` and `workcell rm`. Supersedes ADR-017. | Phase 3 |
 
 ## Risks
 
 | Risk | Effect | Mitigation |
 | --- | --- | --- |
 | The plan doesn't measure whether the gap across vendors costs the person enough work, and vendors keep closing it. The Codex plugin for Claude Code and GitHub Agent HQ already cover parts of it. | Grapple gets built for a gap that costs little or disappears. | The person chose on 2026-12-11 to build without measuring first. Phase 2 tests the flows on the person's own tasks before engine code, the vendor table in vision.md gets checked at the start of each phase, and the person can stop at any phase exit. |
-| A node copies its subscription login, or sends workspace data out through the provider API. | Someone uses the account from elsewhere, or private code leaks. | Accepted until Phase 4 brokers logins, with the limits in SR-9. With no decision gate, the exposure lasts as long as Phases 3 and 4 take. Phase 4 brokers logins on every runner, and the person then rotates every login used. |
-| Workcell blocks plugins, hooks, settings files, and permission-prompt tools, and admits MCP configuration only through a reviewed input. | Grapple can't reach a harness inside the sandbox. | The Phase 1 fit questions test the reviewed inputs before engine code. A "no" that blocks Phase 3 needs a Workcell change or an ADR first. |
+| A node uses its account's credential through Workcell's proxy, or sends workspace data out through the provider API. | Usage the person didn't intend, or private code leaks. | Accepted until Phase 4, with the limits in SR-9. The guest holds only a placeholder (ADR-020), so a node can't take the credential elsewhere. Phase 3a tests that on the Mac, where Workcell's own secret test doesn't pass yet. |
+| Workcell v2 is new. Its macOS gate has no passing test for I1, I5, I9, I10, I13, or I14, and its product code is at its line budget ([workcell-fit.md](workcell-fit.md#other-findings)). | A boundary Grapple relies on fails on the Mac, or a fix Grapple needs can't go upstream. | Pin `v2.0.0` and build from source (ADR-020). Phase 3a tests on the Mac the invariants Grapple relies on. Design around v2 as it is, and propose upstream changes with the lines they delete. |
 | Provider terms limit subscription logins to the subscriber's own ordinary use. | Grapple on subscription logins can't be shared or hosted for others. | Keep both modes to the maintainer's own subscriptions. Hosted and shared use runs on API keys through direct-API adapters (FR-HA-4). Review each provider's terms before any hosted use. |
 | Anthropic resumes its paused change to how `claude -p` and Agent SDK use count against plans ([support article](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)). | Headless runs cost money or draw from separate credits. | Grapple runs Claude Code through Workcell's launcher, not the Agent SDK. Check the article at the start of each phase. |
 | signal-cli is an unofficial client, and Signal's [terms](https://signal.org/legal/) bar auto-messaging and creating accounts by automated means. | Signal bans the bot number, or a server change breaks signal-cli. | One bot messaging one person, with the number registered by hand. The host CLI keeps working when Signal doesn't. Pin signal-cli and update it on a schedule. |
-| Workcell rebuilds the harness home at every launch, keeps the login in the same writable tree as session state, and its egress proxy refuses the private address a host MCP endpoint would use ([workcell-fit.md](workcell-fit.md)). | Wait and resume, FR-EX-10, and per-node MCP can't work on Workcell as it is. | ADR-017 resumes from a handoff first and proposes a transcript export. ADR-007 proposes a two-part change for MCP. Both changes go to the Workcell repo, and Phase 3a doesn't depend on either. |
-| Workcell launches only on Apple Silicon macOS. | Local mode can't run elsewhere, and other runners need their own sandbox. | Keep local mode on the Mac. ADR-018 designs a Linux sandbox in Phase 4. |
+| Workcell's proxy refuses every host address (I4), so a node can't reach an MCP endpoint on the host over the network ([workcell-fit.md](workcell-fit.md#1-mcp-configuration-reaching-a-host-endpoint)). | Per-node MCP can't work over the network. | ADR-021 relays MCP over the run's stdin and stdout, which needs no Workcell change. A declared host service in Workcell is the preferred later path, and Grapple proposes it upstream later. |
+| Workcell v2 runs sessions only on Apple Silicon macOS and on Linux amd64 with KVM. | Local mode needs a Mac, and other runners need KVM or another sandbox. | Keep local mode on the Mac. ADR-018 designs the Linux runner sandbox in Phase 4 and can weigh Workcell v2. |
 | Two modes double what has to keep working. | Server-mode work breaks local mode. | One API and one event model for both (FR-DP-2), and the local-mode suite runs on every release (FR-DP-1). |
 | Mockups test what the person expects, not live runs. | Phase 2 misses problems that show only with real agents. | Phase 3 demos run the same flows with real agents, and the person updates the mockups and docs when a demo disagrees with them. |
 | Harness CLIs change event formats and hook behavior between releases. | Adapters break. | Pin harness versions (SR-7). Rerun adapter tests on each upgrade. |
