@@ -1,6 +1,6 @@
 # ADR-020: Sandbox backend on Workcell v2
 
-- Status: Proposed
+- Status: Accepted by the maintainer on 2026-12-14
 - Date: 2026-12-14
 - Needed by: Phase 3
 - Supersedes: ADR-005, once accepted

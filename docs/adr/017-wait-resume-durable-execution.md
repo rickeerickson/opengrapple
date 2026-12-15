@@ -1,6 +1,6 @@
 # ADR-017: Wait, resume, and durable execution
 
-- Status: Accepted by the maintainer on 2026-12-11. ADR-022 proposes to supersede this ADR.
+- Status: Superseded by ADR-022 on 2026-12-14. The maintainer accepted it on 2026-12-11.
 - Date: 2026-12-11
 - Needed by: Phase 3
 - Related: FR-GR-10, FR-GR-11, FR-LC-1, FR-LC-3, FR-LC-5, FR-LC-6, FR-EX-9, FR-EX-10, FR-HA-3, FR-HA-5, NFR-2, ADR-003, ADR-004, ADR-013, [workcell-fit.md](../workcell-fit.md), [architecture.md wait and resume](../architecture.md#wait-and-resume)

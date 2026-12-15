@@ -63,4 +63,4 @@ type Session interface {
 ## Open questions
 
 - How a tool-call hook would deliver decisions. Workcell v2 lets Grapple pass a hook, and its decisions would need the run's relay channel (ADR-021).
-- What a session reference contains. ADR-022 proposes the harness's session ID, the transcript's digest, and the harness version.
+- What a session reference contains. ADR-022 sets it to the harness's session ID, the transcript's digest, and the harness version.
