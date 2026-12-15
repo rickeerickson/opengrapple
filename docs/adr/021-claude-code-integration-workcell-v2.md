@@ -1,6 +1,6 @@
 # ADR-021: Claude Code integration on Workcell v2
 
-- Status: Proposed
+- Status: Accepted by the maintainer on 2026-12-14
 - Date: 2026-12-14
 - Needed by: Phase 3
 - Supersedes: ADR-007, once accepted
@@ -104,7 +104,7 @@ On 2026-12-14 the maintainer chose to relay MCP over the run's stdin and stdout,
 
 These go in with this proposal.
 
-- **ADR index.** ADR-021 is listed, and ADR-007 stays accepted with a note that ADR-021 proposes to supersede it.
+- **ADR index.** ADR-021 is listed, and ADR-007 is marked superseded by it once ADR-021 is accepted.
 - **Plan.** The Models and Phone rows, the 3a Remote Control line, the 3b MCP line, the risks on provider terms and `claude -p` usage, and decision rows 007 and 021.
 - **Requirements.** FR-RN-2, FR-MCP-1, FR-HA-3, and FR-CR-2.
 - **Threat model.** TM-7.

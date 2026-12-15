@@ -1,6 +1,6 @@
 # ADR-022: Wait, resume, and durable execution on Workcell v2
 
-- Status: Proposed
+- Status: Accepted by the maintainer on 2026-12-14
 - Date: 2026-12-14
 - Needed by: Phase 3
 - Supersedes: ADR-017, once accepted
@@ -158,7 +158,7 @@ A node is stopped when its run's `workcell run` supervisor has exited. On macOS 
 
 These go in with this proposal.
 
-- **ADR index.** ADR-022 is listed, and ADR-017 stays accepted with a note that ADR-022 proposes to supersede it.
+- **ADR index.** ADR-022 is listed, and ADR-017 is marked superseded by it once ADR-022 is accepted.
 - **ADR-013 and ADR-019.** Their Workcell wording is updated under the index's outside-tools exception, with a status note. ADR-019's change follows from ADR-021's relay.
 - **Requirements.** FR-GR-13, FR-EX-10, FR-HA-3, and FR-HA-5.
 - **Threat model.** TM-32 and TM-34.

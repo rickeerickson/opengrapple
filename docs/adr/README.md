@@ -22,15 +22,15 @@ Each ADR records one decision, the options it beat, and what follows from it. Th
 | [002](002-capabilities-and-scope.md) | How to represent capabilities and scope | Accepted |
 | [003](003-event-model.md) | Event model | Accepted |
 | [004](004-local-process-model.md) | Local process model | Accepted |
-| [005](005-sandbox-backend.md) | Sandbox backend | Accepted. ADR-020 proposes to supersede it. |
-| [007](007-claude-code-integration.md) | Claude Code integration | Accepted. ADR-021 proposes to supersede it. |
+| [005](005-sandbox-backend.md) | Sandbox backend | Superseded by ADR-020 |
+| [007](007-claude-code-integration.md) | Claude Code integration | Superseded by ADR-021 |
 | [008](008-child-harness-and-model.md) | Who picks a child's harness and model | Accepted |
 | [009](009-trust-labels-and-trifecta.md) | Trust labels and the trifecta rule | Accepted |
 | [013](013-runtime-interface.md) | Runtime interface | Accepted |
 | [015](015-phone-gate-channel.md) | Phone gate channel | Accepted |
 | [016](016-run-workspace-and-work-import.md) | Run workspace and work import | Accepted |
-| [017](017-wait-resume-durable-execution.md) | Wait, resume, and durable execution | Accepted. ADR-022 proposes to supersede it. |
+| [017](017-wait-resume-durable-execution.md) | Wait, resume, and durable execution | Superseded by ADR-022 |
 | [019](019-deployment-modes-and-api.md) | Deployment modes and API | Accepted |
-| [020](020-sandbox-backend-workcell-v2.md) | Sandbox backend on Workcell v2 | Proposed |
-| [021](021-claude-code-integration-workcell-v2.md) | Claude Code integration on Workcell v2 | Proposed |
-| [022](022-wait-resume-durable-execution-workcell-v2.md) | Wait, resume, and durable execution on Workcell v2 | Proposed |
+| [020](020-sandbox-backend-workcell-v2.md) | Sandbox backend on Workcell v2 | Accepted |
+| [021](021-claude-code-integration-workcell-v2.md) | Claude Code integration on Workcell v2 | Accepted |
+| [022](022-wait-resume-durable-execution-workcell-v2.md) | Wait, resume, and durable execution on Workcell v2 | Accepted |
