@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate gate_m6t2xh - Grapple prototype</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="bar"><a class="brand" href="index.html">Grapple</a><span class="mode">Server mode. Monday 2026-12-21, 10:12</span></div>
+<nav class="main" aria-label="Main"><a href="index.html">Inbox</a><a href="goal.html">Goal</a><a href="graph.html">Graph</a><a href="start.html" class="action">New goal</a></nav>
+</header>
+<main id="main">
+<p class="crumbs"><a href="index.html">Inbox</a> / gate_m6t2xh</p>
+<div class="row"><span class="tag risk">High risk</span><span class="state waiting">waiting for you</span></div>
+<h1>Approve network access?</h1>
+<p><a href="node-v5bn6e.html">node_v5bn6e</a> asks to connect to <code>sandbox.paylink.test</code> on port 443.</p>
+<div class="card high">
+<h3>The grant, in full</h3>
+<dl class="facts">
+<dt>Grant</dt><dd>egress</dd>
+<dt>Host and port</dt><dd><code>sandbox.paylink.test:443</code></dd>
+<dt>Gives it to</dt><dd>node_v5bn6e and its future children</dd>
+<dt>Ends</dt><dd>when node_v5bn6e ends</dd>
+<dt>Why high risk</dt><dd>Egress beyond the default scope. The node could send workspace data to this host.</dd>
+<dt>Requested</dt><dd>10:07 in goal_q4m8tz</dd>
+</dl>
+</div>
+<h2>What the node says</h2>
+<figure class="agent"><figcaption>agent wrote</figcaption><blockquote>"The retry tests call the PayLink sandbox API at sandbox.paylink.test. Without egress to it they cannot run, and the change ships untested against PayLink."</blockquote></figure>
+<p class="small muted">This is the agent's own explanation. Decide from the grant above, not from this text.</p>
+<div class="actions">
+<button class="primary block action" type="button" data-open-dialog="passkey-full">Approve with passkey</button>
+<button class="block action" type="button" data-open-dialog="narrow">Approve with narrower scope</button>
+<a class="btn stop block action" href="result-denied.html">Deny</a>
+</div>
+<p class="when-offline small">Approvals are off while offline. You can still read the gate.</p>
+<p class="small muted">Signal also shows this gate but cannot approve it.</p>
+
+<dialog id="passkey-full" aria-labelledby="pk1">
+<div class="inner">
+<h2 id="pk1">Confirm with your passkey</h2>
+<p class="sim">Simulated sheet. The prototype makes no WebAuthn call.</p>
+<div class="key" aria-hidden="true">ID</div>
+<p>You approve gate_m6t2xh: egress to <code>sandbox.paylink.test:443</code> for node_v5bn6e and its future children.</p>
+<div class="actions">
+<a class="btn primary block" href="result-approved.html">Use passkey</a>
+<button class="block" type="button" data-close-dialog>Cancel</button>
+</div></div>
+</dialog>
+
+<dialog id="narrow" aria-labelledby="nr1">
+<div class="inner">
+<h2 id="nr1">Narrow the scope</h2>
+<p>Both options keep host and port as requested. They limit who gets the grant and for how long.</p>
+<fieldset>
+<legend>Scope</legend>
+<label><input type="radio" name="scope" value="node" checked> node_v5bn6e only, not its future children</label>
+<label><input type="radio" name="scope" value="30m"> node_v5bn6e and its future children, for 30 minutes</label>
+</fieldset>
+<div class="actions">
+<button class="primary block" type="button" data-open-dialog="passkey-narrow">Continue to passkey</button>
+<button class="block" type="button" data-close-dialog>Cancel</button>
+</div></div>
+</dialog>
+
+<dialog id="passkey-narrow" aria-labelledby="pk2">
+<div class="inner">
+<h2 id="pk2">Confirm with your passkey</h2>
+<p class="sim">Simulated sheet. The prototype makes no WebAuthn call.</p>
+<div class="key" aria-hidden="true">ID</div>
+<p>You approve gate_m6t2xh, narrowed. Egress to <code>sandbox.paylink.test:443</code> for <strong id="narrow-sheet-scope">node_v5bn6e only, not its future children</strong>.</p>
+<div class="actions">
+<a class="btn primary block" id="narrow-go" data-base="result-approved-narrow.html" href="result-approved-narrow.html">Use passkey</a>
+<button class="block" type="button" data-close-dialog>Cancel</button>
+</div></div>
+</dialog>
+</main>
+<footer class="foot">
+<label><input type="checkbox" id="offline-toggle"> Simulate offline</label>
+<p>Prototype with canned data. The clock stays at 10:12. Nothing here talks to a server. <a href="notification.html">Push demo</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate approved, narrower scope - Grapple prototype</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="bar"><a class="brand" href="index.html">Grapple</a><span class="mode">Server mode. Monday 2026-12-21, 10:12</span></div>
+<nav class="main" aria-label="Main"><a href="index.html">Inbox</a><a href="goal.html">Goal</a><a href="graph.html">Graph</a><a href="start.html" class="action">New goal</a></nav>
+</header>
+<main id="main">
+<h1>Approved with a narrower scope</h1>
+<p class="state completed">gate_m6t2xh approved at 10:13</p>
+<p>Passkey confirmed. Grapple gave egress to <code>sandbox.paylink.test:443</code> to <span id="scope-out">node_v5bn6e only, not its future children</span>.</p>
+<div class="note">Next, node_v5bn6e resumes in a new run, <span class="mono">run_h6k2r9</span>. A child that needs the host asks for its own gate. The prototype keeps its canned 10:12 state, so the other pages still show the gate as waiting.</div>
+<p><a href="goal.html">Back to goal_q4m8tz</a></p><div class="actions"><a class="btn primary block" href="index.html">Back to the inbox</a></div>
+</main>
+<footer class="foot">
+<label><input type="checkbox" id="offline-toggle"> Simulate offline</label>
+<p>Prototype with canned data. The clock stays at 10:12. Nothing here talks to a server. <a href="notification.html">Push demo</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

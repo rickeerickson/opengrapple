@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>node_v5bn6e - Grapple prototype</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="bar"><a class="brand" href="index.html">Grapple</a><span class="mode">Server mode. Monday 2026-12-21, 10:12</span></div>
+<nav class="main" aria-label="Main"><a href="index.html">Inbox</a><a href="goal.html">Goal</a><a href="graph.html">Graph</a><a href="start.html" class="action">New goal</a></nav>
+</header>
+<main id="main">
+<p class="crumbs"><a href="goal.html">goal_q4m8tz</a> / node_v5bn6e</p>
+<div class="row"><h1 class="mono">node_v5bn6e</h1><span class="state waiting">waiting</span></div>
+<div><figure class="agent"><figcaption>agent wrote</figcaption><blockquote>"Run the retry tests against the PayLink sandbox API"</blockquote></figure></div>
+<div class="card high"><span class="tag risk">High risk</span><h3>Waiting on gate_m6t2xh</h3><p>Egress to <code>sandbox.paylink.test:443</code></p><div class="actions"><a class="btn primary block" href="gate-m6t2xh.html">Review the gate</a></div></div>
+<dl class="facts"><dt>Harness</dt><dd>claude, account claude-main</dd><dt>Runner</dt><dd>mac</dd><dt>Parent</dt><dd><a href="node-h2c9wd.html">node_h2c9wd</a></dd><dt>Runs</dt><dd class="mono">run_g3w6y1</dd></dl>
+<div class="actions"><a class="btn stop block action" href="stop-v5bn6e.html">Stop this node and its subtree</a></div><p class="when-offline small">Stops are off while offline.</p>
+<h2>Children</h2>
+<p class="muted">No children.</p>
+<h2>Log</h2>
+<p class="small muted when-online">Live stream connected (simulated). The node is not running, so no new lines arrive.</p>
+<p class="small muted when-offline">Live stream disconnected. Showing the log up to 10:12.</p>
+<ol class="log"><li><time>10:05</time>Spawned by <a href="node-h2c9wd.html">node_h2c9wd</a>. Started in <span class="mono">run_g3w6y1</span> on mac.</li>
+<li><time>10:06</time><figure class="agent"><figcaption>agent wrote</figcaption><blockquote>"I will run the retry tests against the PayLink sandbox API."</blockquote></figure></li>
+<li><time>10:07</time>The sandbox blocked a connection to <code>sandbox.paylink.test:443</code>. The host is not in the run's allowlist.</li>
+<li><time>10:07</time>Requested egress to <code>sandbox.paylink.test:443</code> and called wait. Opened <a href="gate-m6t2xh.html">gate_m6t2xh</a>, high risk. Sent a push and a Signal notice. State: waiting. The request reason:
+<figure class="agent"><figcaption>agent wrote</figcaption><blockquote>"The retry tests call the PayLink sandbox API at sandbox.paylink.test. Without egress to it they cannot run, and the change ships untested against PayLink."</blockquote></figure>Checkpoint:
+<figure class="agent"><figcaption>agent wrote</figcaption><blockquote>"Retry tests are ready in client/paylink_sandbox_test.go. Waiting on egress to sandbox.paylink.test:443 to run them."</blockquote></figure></li></ol>
+<h2>Usage <span class="tag">reported</span></h2><p class="muted small">Numbers come from the harness. Grapple does not measure them. Values are as of 10:12.</p><div class="scroll"><table><thead><tr><th></th><th class="num">Turns</th><th class="num">Tool calls</th><th class="num">Tokens in</th><th class="num">Tokens out</th><th class="num">Cost</th></tr></thead><tbody><tr><th scope="row">This node</th><td class="num">3</td><td class="num">9</td><td class="num">118,000</td><td class="num">2,400</td><td class="num">$0.24</td></tr></tbody></table></div>
+<h2>Caps for this node</h2>
+<div class="budget"><label>Turns: 3 of 40<progress value="3" max="40">3 of 40</progress></label></div><div class="budget"><label>Tokens: 120,400 of 3,000,000 (in plus out)<progress value="120400" max="3000000">120,400 of 3,000,000 (in plus out)</progress></label></div><div class="budget"><label>Tool calls: 9 of 250<progress value="9" max="250">9 of 250</progress></label></div>
+</main>
+<footer class="foot">
+<label><input type="checkbox" id="offline-toggle"> Simulate offline</label>
+<p>Prototype with canned data. The clock stays at 10:12. Nothing here talks to a server. <a href="notification.html">Push demo</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
