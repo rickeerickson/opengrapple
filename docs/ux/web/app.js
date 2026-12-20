@@ -101,6 +101,8 @@
     var scopeOut = document.getElementById('scope-out');
     if (scopeOut && params.get('scope') === '30m') {
       scopeOut.textContent = 'node_v5bn6e and its future children, for 30 minutes';
+      var note = document.getElementById('scope-note');
+      if (note) { note.textContent = 'Its future children get the grant too, until 30 minutes after 10:13.'; }
     }
 
     /* Template buttons fill the task box. */
