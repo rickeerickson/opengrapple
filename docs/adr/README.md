@@ -26,6 +26,7 @@ Each ADR records one decision, the options it beat, and what follows from it. Th
 | [007](007-claude-code-integration.md) | Claude Code integration | Superseded by ADR-021 |
 | [008](008-child-harness-and-model.md) | Who picks a child's harness and model | Accepted |
 | [009](009-trust-labels-and-trifecta.md) | Trust labels and the trifecta rule | Accepted |
+| [010](010-mobile-web-client.md) | Mobile/web client | Proposed |
 | [013](013-runtime-interface.md) | Runtime interface | Accepted |
 | [015](015-phone-gate-channel.md) | Phone gate channel | Accepted |
 | [016](016-run-workspace-and-work-import.md) | Run workspace and work import | Accepted |
