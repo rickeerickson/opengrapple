@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start a goal - Grapple prototype</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="bar"><a class="brand" href="index.html">Grapple</a><span class="mode">Server mode. Monday 2026-12-21, 10:12</span></div>
+<nav class="main" aria-label="Main"><a href="index.html">Inbox</a><a href="goal.html">Goal</a><a href="graph.html">Graph</a><a href="start.html" aria-current="page" class="action">New goal</a></nav>
+</header>
+<main id="main">
+<h1>Start a goal</h1>
+<form action="started.html" method="get">
+<label for="task">Task <span class="hint">Describe the work in your own words.</span></label>
+<textarea id="task" name="task" required></textarea>
+<h2>Saved templates</h2>
+<div class="actions">
+<button class="block" type="button" data-fill="Review refs/grapple/q4m8tz/node_h2c9wd for correctness">Review a ref for correctness</button>
+<button class="block" type="button" data-fill="Rename the enum values in the schema to past tense">Rename enum values</button>
+<button class="block" type="button" data-fill="Split the webhook verifier into its own package">Split a module into a package</button>
+</div>
+<label for="repo">Repo</label>
+<select id="repo" name="repo"><option>payments</option><option>ledger-schema</option></select>
+<label for="ref">Start from</label>
+<select id="ref" name="ref"><option>main</option></select>
+<label for="acct">Root node account</label>
+<select id="acct" name="acct"><option>claude-main (claude)</option><option>codex-main (codex)</option></select>
+<h2>Limits</h2>
+<p class="muted small">Defaults from your config. Grapple shows them before the start, and you cannot raise them here.</p>
+<dl class="facts"><dt>Budget</dt><dd>120 turns, 8,000,000 tokens, 600 tool calls</dd><dt>Per node</dt><dd>40 turns, 3,000,000 tokens, 250 tool calls</dd><dt>Deadline</dt><dd>8 hours after the start</dd></dl>
+<div class="actions"><button class="primary block action" type="submit">Start goal</button></div>
+<p class="when-offline small">Goal starts are off while offline.</p>
+</form>
+</main>
+<footer class="foot">
+<label><input type="checkbox" id="offline-toggle"> Simulate offline</label>
+<p>Prototype with canned data. The clock stays at 10:12. Nothing here talks to a server. <a href="notification.html">Push demo</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

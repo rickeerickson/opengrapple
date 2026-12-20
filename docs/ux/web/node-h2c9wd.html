@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>node_h2c9wd - Grapple prototype</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="bar"><a class="brand" href="index.html">Grapple</a><span class="mode">Server mode. Monday 2026-12-21, 10:12</span></div>
+<nav class="main" aria-label="Main"><a href="index.html">Inbox</a><a href="goal.html">Goal</a><a href="graph.html">Graph</a><a href="start.html" class="action">New goal</a></nav>
+</header>
+<main id="main">
+<p class="crumbs"><a href="goal.html">goal_q4m8tz</a> / node_h2c9wd</p>
+<div class="row"><h1 class="mono">node_h2c9wd</h1><span class="state waiting">waiting</span></div>
+<div>Add retry logic to the payments client</div>
+<div class="note">Waiting on <a href="node-v5bn6e.html">node_v5bn6e</a>, which waits on <a href="gate-m6t2xh.html">gate_m6t2xh</a>.</div>
+<dl class="facts"><dt>Harness</dt><dd>claude, account claude-main</dd><dt>Runner</dt><dd>mac</dd><dt>Parent</dt><dd>none (root)</dd><dt>Runs</dt><dd class="mono">run_a1f3k9, run_c8d2m4</dd></dl>
+<div class="actions"><a class="btn stop block action" href="stop-h2c9wd.html">Stop this node and its subtree</a></div><p class="when-offline small">Stops are off while offline.</p>
+<h2>Children</h2>
+<ul class="plain"><li><a href="node-p7xk3r.html">node_p7xk3r</a> <span class="state completed">completed</span></li><li><a href="node-v5bn6e.html">node_v5bn6e</a> <span class="state waiting">waiting</span></li></ul>
+<h2>Log</h2>
+<p class="small muted when-online">Live stream connected (simulated). The node is not running, so no new lines arrive.</p>
+<p class="small muted when-offline">Live stream disconnected. Showing the log up to 10:12.</p>
+<ol class="log"><li><time>09:14</time>Goal started. Grapple verified the sandbox plan, then sent the prompt in <span class="mono">run_a1f3k9</span> on mac.</li>
+<li><time>09:31</time>Spawned <a href="node-p7xk3r.html">node_p7xk3r</a> and called wait. <span class="mono">run_a1f3k9</span> ended. State: waiting on 1 child. Checkpoint:
+<figure class="agent"><figcaption>agent wrote</figcaption><blockquote>"Retry wrapper added in client/retry.go with exponential backoff and jitter. Unit tests pass. Next step after review: wire it into Client.Do and cover POST calls."</blockquote></figure></li>
+<li><time>09:52</time>node_p7xk3r completed. Resumed in <span class="mono">run_c8d2m4</span> with the child result.</li>
+<li><time>10:05</time>Spawned <a href="node-v5bn6e.html">node_v5bn6e</a> and called wait. <span class="mono">run_c8d2m4</span> ended. State: waiting on 1 child. Latest checkpoint:
+<figure class="agent"><figcaption>agent wrote</figcaption><blockquote>"Added a total timeout and a 429 Retry-After test from the review. Spawned node_v5bn6e to run the retry tests against the PayLink sandbox. Waiting on its result."</blockquote></figure></li></ol>
+<h2>Usage <span class="tag">reported</span></h2><p class="muted small">Numbers come from the harness. Grapple does not measure them. Values are as of 10:12.</p><div class="scroll"><table><thead><tr><th></th><th class="num">Turns</th><th class="num">Tool calls</th><th class="num">Tokens in</th><th class="num">Tokens out</th><th class="num">Cost</th></tr></thead><tbody><tr><th scope="row">This node</th><td class="num">18</td><td class="num">96</td><td class="num">1,620,000</td><td class="num">38,900</td><td class="num">$2.71</td></tr></tbody></table></div>
+<h2>Caps for this node</h2>
+<div class="budget"><label>Turns: 18 of 40<progress value="18" max="40">18 of 40</progress></label></div><div class="budget"><label>Tokens: 1,658,900 of 3,000,000 (in plus out)<progress value="1658900" max="3000000">1,658,900 of 3,000,000 (in plus out)</progress></label></div><div class="budget"><label>Tool calls: 96 of 250<progress value="96" max="250">96 of 250</progress></label></div>
+</main>
+<footer class="foot">
+<label><input type="checkbox" id="offline-toggle"> Simulate offline</label>
+<p>Prototype with canned data. The clock stays at 10:12. Nothing here talks to a server. <a href="notification.html">Push demo</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

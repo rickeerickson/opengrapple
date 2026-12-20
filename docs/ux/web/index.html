@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox - Grapple prototype</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="bar"><a class="brand" href="index.html">Grapple</a><span class="mode">Server mode. Monday 2026-12-21, 10:12</span></div>
+<nav class="main" aria-label="Main"><a href="index.html" aria-current="page">Inbox</a><a href="goal.html">Goal</a><a href="graph.html">Graph</a><a href="start.html" class="action">New goal</a></nav>
+</header>
+<main id="main">
+<p class="muted small">Last sync 10:12.</p>
+<h1>Inbox</h1>
+<h2>Needs you (1)</h2>
+<a class="card-link" href="gate-m6t2xh.html"><div class="card high">
+<div class="row"><span class="tag risk">High risk</span><span class="muted small">gate_m6t2xh | waiting since 10:07</span></div>
+<h3>node_v5bn6e asks for network access</h3>
+<p>Egress to <code>sandbox.paylink.test:443</code></p>
+<p class="muted small">Goal goal_q4m8tz. Approval needs a passkey.</p>
+</div></a>
+<p class="small"><a href="notification.html">See the push notification for this gate</a></p>
+<h2>Questions (0) and failures (0)</h2>
+<p class="muted">Nothing to answer and nothing failed.</p>
+<h2>Running</h2>
+<a class="card-link" href="goal.html"><div class="card">
+<div class="row"><strong class="mono">goal_q4m8tz</strong><span class="state waiting">waiting</span></div>
+<h3>Add retry logic to the payments client</h3>
+<p class="small">3 nodes: 1 completed, 2 waiting. Started 09:14, deadline 17:14.</p>
+<p class="small muted">Usage <span class="tag">reported</span> 30 of 120 turns, $2.95</p>
+</div></a>
+<h2>Ended</h2>
+<a class="card-link" href="goal-r8y4nc.html"><div class="card">
+<div class="row"><strong class="mono">goal_r8y4nc</strong><span class="state completed">completed</span></div>
+<p>Rename the ledger enum values to past tense</p>
+<p class="small muted">Yesterday 14:51</p>
+</div></a>
+<a class="card-link" href="goal-t3v7hb.html"><div class="card">
+<div class="row"><strong class="mono">goal_t3v7hb</strong><span class="state killed">killed</span></div>
+<p>Split the webhook verifier into its own package</p>
+<p class="small muted">Yesterday 15:40</p>
+</div></a>
+<h2>Resolved today</h2>
+<a class="card-link" href="gate-k3r8vb.html"><div class="card">
+<div class="row"><span class="tag low">Low risk</span><span class="muted small">gate_k3r8vb</span></div>
+<p>Read <code>ledger-schema</code> for node_p7xk3r. Approved 09:36.</p>
+</div></a>
+<div class="actions"><a class="btn primary block action" href="start.html">Start a goal</a></div>
+<p class="when-offline small">Starting a goal is off while offline.</p>
+</main>
+<footer class="foot">
+<label><input type="checkbox" id="offline-toggle"> Simulate offline</label>
+<p>Prototype with canned data. The clock stays at 10:12. Nothing here talks to a server. <a href="notification.html">Push demo</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

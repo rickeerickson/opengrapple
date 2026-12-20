@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph - Grapple prototype</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="wide">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="bar"><a class="brand" href="index.html">Grapple</a><span class="mode">Server mode. Monday 2026-12-21, 10:12</span></div>
+<nav class="main" aria-label="Main"><a href="index.html">Inbox</a><a href="goal.html">Goal</a><a href="graph.html" aria-current="page">Graph</a><a href="start.html" class="action">New goal</a></nav>
+</header>
+<main id="main">
+<p class="crumbs"><a href="goal.html">goal_q4m8tz</a> / graph</p>
+<h1>Graph for goal_q4m8tz</h1>
+<p class="muted">Select a node to open it. On a phone, scroll the graph sideways.</p>
+<div class="graph-wrap">
+<svg class="graph" viewBox="0 0 720 420" role="group" aria-labelledby="graph-title graph-desc">
+<title id="graph-title">Graph for goal_q4m8tz</title>
+<desc id="graph-desc">node_h2c9wd is waiting and has two children. node_p7xk3r is completed. node_v5bn6e is waiting on gate_m6t2xh.</desc>
+<path class="edge" d="M360 140 C360 175 170 175 170 210"/>
+<path class="edge" d="M360 140 C360 175 550 175 550 210"/>
+<path class="edge" d="M550 334 L550 362"/>
+<a href="node-h2c9wd.html" aria-label="node_h2c9wd, waiting"><g class="waiting">
+<rect class="box" x="230" y="16" width="260" height="124" rx="10"/>
+<text class="id" x="244" y="40">node_h2c9wd</text>
+<text x="244" y="62">Add retry logic to the</text><text x="244" y="80">payments client</text>
+<text class="sub" x="244" y="104">waiting on 1 child | mac</text>
+<text class="sub" x="244" y="124">reported: 1,620,000 in, $2.71</text></g></a>
+<a href="node-p7xk3r.html" aria-label="node_p7xk3r, completed"><g class="completed">
+<rect class="box" x="40" y="210" width="260" height="124" rx="10"/>
+<text class="id" x="54" y="234">node_p7xk3r</text>
+<text class="sub" x="54" y="262">Task: see the node page</text>
+<text class="sub" x="54" y="298">completed 09:52 | linux-1</text>
+<text class="sub" x="54" y="318">reported: 812,000 in, no cost</text></g></a>
+<a href="node-v5bn6e.html" aria-label="node_v5bn6e, waiting on gate_m6t2xh"><g class="waiting">
+<rect class="box" x="420" y="210" width="260" height="124" rx="10"/>
+<text class="id" x="434" y="234">node_v5bn6e</text>
+<text class="sub" x="434" y="262">Task: see the node page</text>
+<text class="sub" x="434" y="298">waiting on a gate | mac</text>
+<text class="sub" x="434" y="318">reported: 118,000 in, $0.24</text></g></a>
+<a href="gate-m6t2xh.html" aria-label="gate_m6t2xh, high risk, needs you"><g class="gate">
+<rect class="box" x="420" y="362" width="260" height="40" rx="20"/>
+<text x="436" y="387"><tspan class="id" style="fill:#fff">gate_m6t2xh</tspan> high risk, needs you</text></g></a>
+</svg>
+</div>
+<div class="legend"><span>Solid border: finished</span><span>Dashed border: waiting</span><span>Filled pill: gate that needs you</span></div>
+<h2>Nodes</h2>
+<div class="scroll"><table><thead><tr><th>Node</th><th>State</th><th>Runner</th><th>Task</th></tr></thead><tbody>
+<tr><th scope="row"><a href="node-h2c9wd.html">node_h2c9wd</a></th><td><span class="state waiting">waiting</span></td><td>mac</td><td>Add retry logic to the payments client</td></tr>
+<tr><th scope="row"><a href="node-p7xk3r.html">node_p7xk3r</a></th><td><span class="state completed">completed</span></td><td>linux-1</td><td><span class="agent-inline"><b>task, agent wrote</b> "Review the retry change for correctness and missing tests"</span></td></tr>
+<tr><th scope="row"><a href="node-v5bn6e.html">node_v5bn6e</a></th><td><span class="state waiting">waiting</span></td><td>mac</td><td><span class="agent-inline"><b>task, agent wrote</b> "Run the retry tests against the PayLink sandbox API"</span></td></tr>
+</tbody></table></div>
+<p class="small muted">The graph shows the shape of the work. Usage on each node is <span class="tag">reported</span> by the harness.</p>
+</main>
+<footer class="foot">
+<label><input type="checkbox" id="offline-toggle"> Simulate offline</label>
+<p>Prototype with canned data. The clock stays at 10:12. Nothing here talks to a server. <a href="notification.html">Push demo</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
