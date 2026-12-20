@@ -16,6 +16,9 @@ High-risk gate, approve at the Mac
 Grant: egress sandbox.paylink.test:443
 Risk: high, egress beyond the
 default scope
+To: node_v5bn6e and its future
+children
+Until: node_v5bn6e ends
 Gate: gate_m6t2xh
 Node: node_v5bn6e (claude)
 Goal: goal_q4m8tz
@@ -77,6 +80,9 @@ deny QM6WTE
 Grapple bot, 10:11, quote-replying to You 10:11
 Denied
 Grant: egress sandbox.paylink.test:443
+To: node_v5bn6e and its future
+children
+Until: node_v5bn6e ends
 Gate: gate_m6t2xh
 Node: node_v5bn6e (claude)
 
@@ -94,6 +100,9 @@ At 10:21 the person runs `grapple gates`, then `grapple approve gate_m6t2xh` at 
 Grapple bot, 10:21, quote-replying to Grapple bot 10:07
 Gate approved at the Mac
 Grant: egress sandbox.paylink.test:443
+To: node_v5bn6e and its future
+children
+Until: node_v5bn6e ends
 Gate: gate_m6t2xh
 Node: node_v5bn6e (claude)
 Approved: 10:21, with Touch ID
