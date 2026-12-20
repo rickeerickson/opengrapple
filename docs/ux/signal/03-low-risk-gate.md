@@ -15,6 +15,9 @@ Grapple bot, 09:33
 Low-risk gate, approve or deny
 Grant: repo.read on ledger-schema
 Risk: low, your own repo, read only
+To: node_p7xk3r and its future
+children
+Until: node_p7xk3r ends
 Gate: gate_k3r8vb
 Node: node_p7xk3r (codex)
 Goal: goal_q4m8tz
@@ -48,6 +51,9 @@ approve HX7PQD
 Grapple bot, 09:36, quote-replying to You 09:36
 Approved
 Grant: repo.read on ledger-schema
+To: node_p7xk3r and its future
+children
+Until: node_p7xk3r ends
 Gate: gate_k3r8vb
 Node: node_p7xk3r (codex)
 
@@ -68,6 +74,9 @@ deny HX7PQD
 Grapple bot, 09:36, quote-replying to You 09:36
 Denied
 Grant: repo.read on ledger-schema
+To: node_p7xk3r and its future
+children
+Until: node_p7xk3r ends
 Gate: gate_k3r8vb
 Node: node_p7xk3r (codex)
 
@@ -83,6 +92,9 @@ In this variant the person doesn't answer. The gate expires at 10:33 and resolve
 Grapple bot, 10:33, quote-replying to Grapple bot 09:33
 Gate expired, denied
 Grant: repo.read on ledger-schema
+To: node_p7xk3r and its future
+children
+Until: node_p7xk3r ends
 Gate: gate_k3r8vb
 Node: node_p7xk3r (codex)
 
@@ -131,6 +143,9 @@ Grapple bot, 09:36
 Low-risk gate, approve or deny
 Grant: repo.read on ledger-schema
 Risk: low, your own repo, read only
+To: node_p7xk3r and its future
+children
+Until: node_p7xk3r ends
 Gate: gate_k3r8vb, asked again
 Node: node_p7xk3r (codex)
 Goal: goal_q4m8tz
@@ -164,6 +179,9 @@ approve V6NRDB
 Grapple bot, 09:37, quote-replying to You 09:37
 Approved
 Grant: repo.read on ledger-schema
+To: node_p7xk3r and its future
+children
+Until: node_p7xk3r ends
 Gate: gate_k3r8vb
 Node: node_p7xk3r (codex)
 
