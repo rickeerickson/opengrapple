@@ -44,17 +44,24 @@
       Array.prototype.forEach.call(document.querySelectorAll('form'), function (f) {
         f.addEventListener('submit', function (ev) { ev.preventDefault(); });
       });
-      /* Carry the flag in links, so the mode survives where localStorage is not shared between files. */
-      Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
-        var href = a.getAttribute('href');
-        if (!href || href.charAt(0) === '#' || /^[a-z][a-z0-9+.-]*:/i.test(href)) { return; }
-        var hash = '';
-        var i = href.indexOf('#');
-        if (i >= 0) { hash = href.slice(i); href = href.slice(0, i); }
-        if (href.indexOf('offline=') >= 0) { return; }
-        a.setAttribute('href', href + (href.indexOf('?') >= 0 ? '&' : '?') + 'offline=1' + hash);
-      });
     }
+
+    var flag = offline ? '1' : '0';
+    /* Carry the flag, on or off, in links, so the mode survives where localStorage is not shared between files. */
+    Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
+      var href = a.getAttribute('href');
+      if (!href || href.charAt(0) === '#' || /^[a-z][a-z0-9+.-]*:/i.test(href)) { return; }
+      var hash = '';
+      var i = href.indexOf('#');
+      if (i >= 0) { hash = href.slice(i); href = href.slice(0, i); }
+      if (href.indexOf('offline=') >= 0) { return; }
+      a.setAttribute('href', href + (href.indexOf('?') >= 0 ? '&' : '?') + 'offline=' + flag + hash);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('form[method="get"]'), function (f) {
+      var h = document.createElement('input');
+      h.type = 'hidden'; h.name = 'offline'; h.value = flag;
+      f.appendChild(h);
+    });
 
     Array.prototype.forEach.call(document.querySelectorAll('[data-open-dialog]'), function (btn) {
       btn.addEventListener('click', function () {
@@ -79,7 +86,7 @@
         var v = 'node';
         Array.prototype.forEach.call(scopeRadios, function (r) { if (r.checked) { v = r.value; } });
         var base = narrowGo.getAttribute('data-base');
-        narrowGo.setAttribute('href', base + '?scope=' + v + (offline ? '&offline=1' : ''));
+        narrowGo.setAttribute('href', base + '?scope=' + v + '&offline=' + (offline ? '1' : '0'));
         /* The passkey sheet names the exact scope being signed. */
         var sheetScope = document.getElementById('narrow-sheet-scope');
         if (sheetScope) {
