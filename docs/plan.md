@@ -1,7 +1,7 @@
 # Grapple project plan
 
 - Status: Draft
-- Updated: 2026-12-14
+- Updated: 2026-12-20
 - Related: [vision.md](vision.md), [requirements.md](requirements.md), [architecture.md](architecture.md)
 
 ## Approach
@@ -12,18 +12,18 @@ The finished product supports both modes (see [vision.md](vision.md#how-it-works
 
 The plan doesn't measure whether the gap across vendors costs the person enough work before building. The [risks](#risks) table records that choice.
 
-The plan has no dates. One maintainer builds Grapple, so phases are ordered by dependency and each one ends with something usable. Each phase starts when the one before it exits. Phases 1 and 2 exit on reviewed documents and mockup test notes. Later phases exit on automated tests and scripted demos checked into `docs/demos/`.
+The plan has no dates. One maintainer builds Grapple, so phases are ordered by dependency and each one ends with something usable. Each phase starts when the one before it exits, with one exception. Phase 2 started on 2026-12-20 while the last Phase 1 items wait on the maintainer, because the mockups depend on none of them. Phase 1 still exits before Phase 3 starts. Phases 1 and 2 exit on reviewed documents and mockup test notes. Later phases exit on automated tests and scripted demos checked into `docs/demos/`.
 
 ## Phase summary
 
-| Phase | Outcome | Requirement priority |
-| --- | --- | --- |
-| 1. Design | An architecture doc with diagrams, accepted ADRs, the threat model, answers to the Workcell fit questions, CI, and an ADR template | None |
-| 2. UX mockup and testing | CLI transcripts, Signal message mockups, and a clickable mobile/web prototype, tested on the person's own tasks | None |
-| 3. Local Grapple (POC) | Grapple on the Mac, with runs in Workcell, the graph engine, Signal, and Touch ID approvals | P0 |
-| 4. Containerized | A control plane and runners in containers, a Linux runner sandbox, and brokered logins | P1 |
-| 5. Mobile/web with a server | An always-on server and a mobile/web client, with local mode still complete | P2 |
-| Later | Multi-tenancy, hosted runners, direct-API adapters, and the knowledge graph | P3 |
+| Phase | Outcome | Requirement priority | Status |
+| --- | --- | --- | --- |
+| 1. Design | An architecture doc with diagrams, accepted ADRs, the threat model, answers to the Workcell fit questions, CI, and an ADR template | None | Open. Fit question 8 and the threat model review remain. |
+| 2. UX mockup and testing | CLI transcripts, Signal message mockups, and a clickable mobile/web prototype, tested on the person's own tasks | None | In progress. The mockups are drafted, and the person's tests remain. |
+| 3. Local Grapple (POC) | Grapple on the Mac, with runs in Workcell, the graph engine, Signal, and Touch ID approvals | P0 | Not started |
+| 4. Containerized | A control plane and runners in containers, a Linux runner sandbox, and brokered logins | P1 | Not started |
+| 5. Mobile/web with a server | An always-on server and a mobile/web client, with local mode still complete | P2 | Not started |
+| Later | Multi-tenancy, hosted runners, direct-API adapters, and the knowledge graph | P3 | Not started |
 
 ## Proof-of-concept environment
 
@@ -48,9 +48,14 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - Every ADR needed by Phase 3 was accepted on Workcell v1. That's 001 to 005, 007 to 009, 013, 015 to 017, and 019. Workcell's maintainer replaced v1 with v2 on 2026-12-12, and ADR-020 to ADR-022, accepted on 2026-12-14, move Grapple to it.
   - [workcell-fit.md](workcell-fit.md), answering each fit question against Workcell v2, with live runs on the Mac.
   - [threat-model.md](threat-model.md), the local-mode STRIDE model with the Signal setup checklist, in draft, with no open Critical or High finding.
+  - A Codex review on 2026-12-20 of the Workcell v2 changes, i.e. ADR-020 to ADR-022 and their edits to the other docs, which found no defects. The review ran after those changes merged.
+- **Remaining.**
+  - The fit question 8 spike, which needs the maintainer's administrator authentication. It decides whether Workcell runs under the daemon's macOS user, and closes TM-18.
+  - The threat model review with the maintainer, after the question 8 spike (SR-5).
+  - Not an exit item: the maintainer's check of a real `setup-token` binding, which decides whether Claude runs on the subscription or an API key (ADR-021, TM-9).
 - **Deliverables.**
   - Every ADR the [decisions table](#decisions-to-record) needs by Phase 3, written up and accepted. That includes ADR-017, which answers the questions below, ADR-019, which defines the API both modes serve, and ADR-020 to ADR-022, which move the design to Workcell v2.
-  - Answers to the Workcell fit questions below. [workcell-fit.md](workcell-fit.md) answers each one against Workcell v2. Live runs on 2026-12-12 confirmed questions 1, 3, 4, 5, and 6 and session resume. Questions 2 and 8 remain. Question 2 needs the maintainer's claude.ai login and phone, and question 8 needs administrator access.
+  - Answers to the Workcell fit questions below. [workcell-fit.md](workcell-fit.md) answers each one against Workcell v2. Live runs on 2026-12-12 confirmed questions 1, 3, 4, 5, and 6 and session resume. Question 2 is deferred until Workcell supports a subscription sign-in. Phase 3 doesn't depend on it, so the deferral is its recorded answer for the exit. Question 8 remains and needs administrator access.
   - The local-mode STRIDE threat model (SR-5), with the Signal setup checklist (FR-GC-4), reviewed with no open Critical or High finding.
 - **Workcell fit questions.**
   1. Can a node's harness, with the MCP configuration Grapple gives it, reach a stub Grapple endpoint on the host? Phase 3 graphs need this.
@@ -93,6 +98,19 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
 ## Phase 2: UX mockup and testing
 
 - **Goal.** Test how the person starts, watches, steers, and stops work in both modes before building either, so the API in ADR-019 serves what each interface needs.
+- **Status.** Started on 2026-12-20, while Phase 1's last items wait on the maintainer. The mockups are drafted, and the person's tests haven't run.
+- **Done.**
+  - [docs/ux/README.md](ux/README.md), with the conventions, the canned data every mockup shares, the flows F1 to F11, and 16 design questions that came up while drafting.
+  - CLI transcripts for F1 to F10 in [docs/ux/cli/](ux/cli/README.md).
+  - Signal message mockups in [docs/ux/signal/](ux/signal/README.md), covering setup, run notices, both gate kinds, a stop, and every rejected reply.
+  - The clickable prototype in [docs/ux/web/](ux/web/README.md), covering every screen in the deliverables below.
+  - The test protocol and note template in [docs/ux/tests/](ux/tests/README.md).
+  - [api-coverage.md](ux/api-coverage.md), which maps every mocked command and screen to a resource in ADR-019's form and names four gaps. The largest is G1, how the daemon checks administrator authentication.
+  - [ADR-010](adr/010-mobile-web-client.md), proposed, for the tests to confirm or change.
+- **Remaining.**
+  - The maintainer decides design question D2 before testing F6, then walks every flow and writes its note.
+  - Each finding is fixed in the mockups and docs or deferred with a reason, and ADR-010 gets the results.
+  - A Phase 2 issue lists the deliverables and requirement IDs, per [How we work](#how-we-work).
 - **Deliverables.**
   - CLI transcripts in `docs/ux/cli/`. Each is a scripted session with exact output, covering `run`, `status`, `logs`, `gates`, `approve` with Touch ID, `deny`, `kill`, `import`, and a goal that waits and resumes, with error cases.
   - Signal message mockups in `docs/ux/signal/`, for run notices, a low-risk gate, a high-risk gate that Signal shows but can't approve, a stop, a rejected reply, and setup.
