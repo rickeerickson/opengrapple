@@ -141,23 +141,23 @@ Each flow has a CLI, Signal, or web mockup, or several, and a test note once the
 
 ## Design questions from drafting
 
-Writing the mockups turned up these questions before any test ran. Each one needs the maintainer's decision, a requirement or ADR change, or a test. Nothing below has changed a requirement or an ADR yet. The [CLI](cli/README.md#conflicts-found) and [Signal](signal/README.md#conflicts-found) indexes give the detail.
+Writing the mockups turned up these questions before any test ran. Each one needs the maintainer's decision, a requirement or ADR change, or a test. A row marked resolved has changed the documents it names. The rest haven't changed a requirement or an ADR yet. The [CLI](cli/README.md#conflicts-found) and [Signal](signal/README.md#conflicts-found) indexes give the detail.
 
 | ID | Question | Raised in | Recommendation |
 | --- | --- | --- | --- |
 | D1 | What counts as a turn? ADR-021 ends a turn at each result event, one per prompt, but budgets and the canned data count model turns, which Grapple can't stop one at a time inside a session. | CLI C1 | Count model turns, as the harness reports them. Pass the remaining cap to a harness that takes a turn limit, and stop the run at the first reported turn past the cap otherwise, recording the overshoot. Reword FR-GR-9 to match. |
 | D2 | Is a response from an approved egress host an untrusted source? ADR-009 doesn't say. | CLI C3 | Answered in [ADR-023](../adr/023-trust-labels-and-declared-hosts.md), proposed. It is untrusted unless the person declares the host as trusted. The canned data declares `sandbox.paylink.test:443`, so `gate_m6t2xh` stays a high-risk gate the person can approve. |
-| D3 | Notices per run or per goal? FR-RN-6 says runs, and goal 1 alone has 7 runs. | Signal C1, CLI C7 | Reword FR-RN-6. Start, end, and stop apply to the goal's root, and failure and usage-limit notices to any run in the goal. |
-| D4 | What do `kill` and `import` take? FR-CLI-4, FR-CLI-8, and FR-EX-8 name runs, and the mockups take goals, nodes, and runs, with refs per node. | Signal C7, CLI C2 | Reword the three requirements to take a goal, node, or run. |
+| D3 | Notices per run or per goal? FR-RN-6 says runs, and goal 1 alone has 7 runs. | Signal C1, CLI C7 | Resolved on 2026-12-22. FR-RN-6 now sends start and end notices per goal, and failure and usage-limit notices for any run in it. |
+| D4 | What do `kill` and `import` take? FR-CLI-4, FR-CLI-8, and FR-EX-8 name runs, and the mockups take goals, nodes, and runs, with refs per node. | Signal C7, CLI C2 | Resolved on 2026-12-22. FR-CLI-4 and FR-CLI-8 take a goal, node, or run, and FR-EX-8 names a ref namespace per goal. |
 | D5 | Six commands appear in no requirement: `retry`, `signal`, `key`, `accounts`, `hosts`, and `narrow`. | CLI C5 | List them in the CLI requirements after the tests confirm them. |
 | D6 | How strong must a deny be? A CLI deny needs Touch ID (FR-CLI-3), while the phone denies a high-risk gate with only a code. | CLI C4, Signal C6 | Decide after the F6 test. A deny fails closed, like a stop, so the lean is to need no presence check on either channel. |
 | D7 | When does a stale decision get asked again? ADR-022 asks again in every stale case. | Signal C3, CLI C8 | Ask again only after a scope change. Refuse a decision on a closed or expired gate. Record it when ADR-022 next changes. |
-| D8 | Does `request_capability` carry a reason? No document gives it one, and every mockup shows one. | Signal C4 | Add a required reason to FR-MCP-1 and FR-GT-1, shown as agent text. |
-| D9 | Should cleaning cover quote characters? Without it, agent text can close Grapple's quotes. | Signal C5 | Add the rule to FR-GC-5. |
-| D10 | How does setup check the approver's registration lock? The bot can't see it. | Signal C2 | Reword FR-GC-4, so setup asks the person to confirm the lock. |
+| D8 | Does `request_capability` carry a reason? No document gives it one, and every mockup shows one. | Signal C4 | Resolved on 2026-12-22. FR-MCP-1 and FR-GT-1 require a reason, shown as agent text. |
+| D9 | Should cleaning cover quote characters? Without it, agent text can close Grapple's quotes. | Signal C5 | Resolved on 2026-12-22. FR-GC-5 replaces double quotes in agent text with single quotes. |
+| D10 | How does setup check the approver's registration lock? The bot can't see it. | Signal C2 | Resolved on 2026-12-22. FR-GC-4 has setup ask the person to confirm the lock. |
 | D11 | How does Codex run in Phase 3? ADR-021 leaves it open. | CLI C9 | The mockups assume a pinned Codex CLI in the tools cache, an API key, and handoff resume. Settle it in ADR-021's successor before Phase 3a. |
 | D12 | How does the person read a host-owned repo after an import? | CLI open question 11 | Decide in Phase 3a, e.g. a `grapple export` that writes a bundle the person fetches. |
 | D13 | How does the daemon check administrator authentication? | [API coverage](api-coverage.md#gaps) G1 | Pick a mechanism in a Phase 3a ADR, e.g. a root helper the daemon can identify by its user ID. |
 | D14 | Is a child's task agent text? | CLI open question 16 | Resolved. Every client labels it as agent text, since the parent's agent wrote it. |
 | D15 | Which ID alphabet? | CLI C6 | Resolved. Crockford's base32, see [Conventions](#conventions). |
-| D16 | TM-8, TM-26, and TM-33 cite ADR-017, which ADR-022 superseded. | Signal C8 | ADR-022 keeps ADR-017's design, so the citations still name the right decision. Update them at the threat model review. |
+| D16 | TM-8, TM-26, and TM-33 cite ADR-017, which ADR-022 superseded. | Signal C8 | Resolved on 2026-12-22. The three threats cite ADR-022. |
