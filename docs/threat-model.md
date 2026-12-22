@@ -85,7 +85,7 @@ Each finding rates the risk that remains after its mitigations, as Critical, Hig
 | TM-23 | Spoofing | Someone holding the unlocked phone approves gates or stops runs. | Signal approves only low-risk grants (FR-GT-7). The setup checklist turns on a screen lock. | Low-risk approvals and stops, until the person turns off the channel from the host (FR-GC-6). | Low | Mitigated |
 | TM-24 | Spoofing | An attacker who gets the bot's number sends fake gate messages to the approver. | The bot's number has a registration lock. The approver's Signal shows a safety-number change, and replies go to the attacker, not to Grapple. | The approver could act on a fake notice outside Grapple. | Low | Mitigated |
 | TM-25 | Tampering | Agent text in a notice misleads the approver, e.g. with bidirectional characters or a fake grant line. | Grapple separates its own text from agent text, never truncates its own, and cleans and cuts agent text (FR-GC-5). | None known. | Low | Mitigated |
-| TM-26 | Tampering | A reply is replayed or arrives late. | Codes are single-use and bind to one pending gate or live run (FR-GC-3). Decisions bind to the request digest and scope version (ADR-022). | None known. | Low | Mitigated |
+| TM-26 | Tampering | A reply is replayed or arrives late. | Codes are single-use and bind to one pending gate or one goal that hasn't ended (FR-GC-3). Decisions bind to the request digest and scope version (ADR-022). | None known. | Low | Mitigated |
 | TM-27 | Denial of service | A node floods the approver with gate requests until they approve without reading. | A cap on gate requests per node per hour (FR-GT-1). High-risk grants need the host. | Approval fatigue at the cap rate. | Medium | Mitigated |
 
 ## Supply chain and availability
