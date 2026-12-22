@@ -1,7 +1,7 @@
 # Grapple project plan
 
 - Status: Draft
-- Updated: 2026-12-20
+- Updated: 2026-12-22
 - Related: [vision.md](vision.md), [requirements.md](requirements.md), [architecture.md](architecture.md)
 
 ## Approach
@@ -108,7 +108,8 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - [api-coverage.md](ux/api-coverage.md), which maps every mocked command and screen to a resource in ADR-019's form and names four gaps. The largest is G1, how the daemon checks administrator authentication.
   - [ADR-010](adr/010-mobile-web-client.md), proposed, for the tests to confirm or change.
 - **Remaining.**
-  - The maintainer decides design question D2 before testing F6, then walks every flow and writes its note.
+  - The maintainer accepts or changes [ADR-023](adr/023-trust-labels-and-declared-hosts.md), which answers design question D2, before testing F6.
+  - The maintainer walks every flow and writes its note.
   - Each finding is fixed in the mockups and docs or deferred with a reason, and ADR-010 gets the results.
   - A Phase 2 issue lists the deliverables and requirement IDs, per [How we work](#how-we-work).
 - **Deliverables.**
@@ -248,7 +249,7 @@ These P3 items have no phase yet. Each one needs a phase that shows the need.
 | 006 | Credential broker | Proposed: brokered OAuth logins and API keys, through Workcell's broker or Warden, with changes made in their repos | Phase 4 |
 | 007 | Claude Code integration | Decided: each run is a headless foreground Workcell launch with stream-json output and web tools excluded. Grapple checks `--dry-run` before launch, the `launch` audit record and the proxy container during the run, and the signed audit chain after. Nodes reach Grapple's MCP server through a two-part Workcell change, with a file relay as the fallback. Superseded by ADR-021 for Workcell v2. | Phase 3 |
 | 008 | Who picks a child's harness and model | Decided: the parent proposes, and policy approves or rejects with a reason. Grapple never substitutes a model quietly. | Phase 3 |
-| 009 | Trust labels and the trifecta rule | Decided: the default scope, which sources count as untrusted, and which grants SR-1 marks high-risk. Web content, issue and PR text from other people, package registries, and output from a node that read any of them count as untrusted. | Phase 3 |
+| 009 | Trust labels and the trifecta rule | Decided: the default scope, which sources count as untrusted, and which grants SR-1 marks high-risk. Web content, issue and PR text from other people, package registries, and output from a node that read any of them count as untrusted. ADR-023 proposes to supersede it. | Phase 3 |
 | 010 | Mobile/web client | Proposed: a PWA over Tailscale, confirmed or changed by the Phase 2 tests | Phase 5 |
 | 011 | Where knowledge content lives for self-hosted runners | Proposed: on the runner, with metadata and references in the control plane | Later |
 | 012 | Module path and org move | Proposed: change the module path before the first tagged release | First tag |
@@ -262,6 +263,7 @@ These P3 items have no phase yet. Each one needs a phase that shows the need.
 | 020 | Sandbox backend on Workcell v2 | Decided: Workcell v2 at `v2.0.0`, built from source, with a microVM per run behind the backend interface. The guest gets a copy of the clone, a read-only tools cache, and placeholder credentials, and work comes back through `workcell pull`. Supersedes ADR-005. | Phase 3 |
 | 021 | Claude Code integration on Workcell v2 | Decided: each run is one `workcell run` with Claude Code headless, the prompt on stdin, and web tools excluded. Grapple checks `workcell explain` before launch and `workcell verify` during and after. Nodes reach Grapple's MCP server over a stdio relay on the run's stdin and stdout. Supersedes ADR-007. | Phase 3 |
 | 022 | Wait, resume, and durable execution on Workcell v2 | Decided: ADR-017's design on Workcell v2. Native resume pulls the transcript and restages only it, a node's work carries to its next session as its bundle, a node is stopped when its `workcell run` process exits, and crash fencing uses `workcell ls` and `workcell rm`. Supersedes ADR-017. | Phase 3 |
+| 023 | Trust labels, the trifecta rule, and declared hosts | Proposed: ADR-009's rules, plus one for egress hosts. A response from a host is untrusted unless the person declares that host as trusted. Egress to a declared host is still a high-risk grant. Supersedes ADR-009. | Phase 3 |
 
 ## Risks
 

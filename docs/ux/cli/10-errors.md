@@ -1,7 +1,7 @@
 # 10. Errors, refusals, and rejected decisions
 
 - Flow: F10 Errors
-- Requirements: FR-RN-3, FR-RN-5, FR-GC-3, FR-GC-4, FR-GC-5, FR-GC-6, FR-GT-6, FR-CLI-3, FR-CLI-7, SR-1, SR-9, NFR-1, ADR-009, ADR-021, ADR-022
+- Requirements: FR-RN-3, FR-RN-5, FR-GC-3, FR-GC-4, FR-GC-5, FR-GC-6, FR-GT-6, FR-CLI-3, FR-CLI-7, SR-1, SR-9, NFR-1, ADR-009, ADR-021, ADR-022, ADR-023
 - Phone side: [../signal/06-rejected-replies.md](../signal/06-rejected-replies.md)
 
 Each section is one refusal. Usage errors exit with status 2, and every other refusal exits with status 1 (FR-CLI-7). Errors go to stderr with a `grapple:` prefix, and the context lines before them go to stdout.
@@ -214,6 +214,7 @@ You are approving a high-risk grant.
 Grant          egress sandbox.paylink.test:443
 Goes to        node_m5t9qc and its future children, until node_m5t9qc ends
 Why high risk  egress beyond the default scope. The node could send workspace data to this host.
+Host trust     declared trusted by you on 2026-12-20
 Node           node_m5t9qc, claude on claude-main, waiting since 16:41
 Goal           goal_h3x8ke  "Load-test the retry backoff against the PayLink sandbox"
 Scope          v1 becomes v2
@@ -236,6 +237,7 @@ You are approving a high-risk grant.
 Grant          egress sandbox.paylink.test:443
 Goes to        node_m5t9qc and its future children, until node_m5t9qc ends
 Why high risk  egress beyond the default scope. The node could send workspace data to this host.
+Host trust     declared trusted by you on 2026-12-20
 Node           node_m5t9qc, claude on claude-main, waiting since 16:41
 Goal           goal_h3x8ke  "Load-test the retry backoff against the PayLink sandbox"
 Scope          v1 becomes v2
@@ -256,6 +258,7 @@ You are approving a high-risk grant.
 Grant          egress sandbox.paylink.test:443
 Goes to        node_m5t9qc and its future children, until node_m5t9qc ends
 Why high risk  egress beyond the default scope. The node could send workspace data to this host.
+Host trust     declared trusted by you on 2026-12-20
 Node           node_m5t9qc, claude on claude-main, waiting since 16:41
 Goal           goal_h3x8ke  "Load-test the retry backoff against the PayLink sandbox"
 Scope          v2 becomes v3. v2 added repo.read on ledger-schema at 16:44.
@@ -496,3 +499,53 @@ TIME      SOURCE    NODE         EVENT               DETAIL
 ```
 
 The pairing code is the one code the Mac shows, since the person types it on the phone. Reply codes stay hashes.
+
+## 15. An undeclared host, refused even with Touch ID, 16:31
+
+A response from a host the person hasn't declared as trusted is an untrusted source (ADR-023). Grapple refuses egress to one as it refuses a package registry in section 9.
+
+```text
+$ cat rates-scope.toml
+[[egress]]
+host = "api.rates.test"
+port = 443
+
+$ grapple run --agent claude --repo payments --scope rates-scope.toml "Check the currency table against the rates API"
+This launch needs scope beyond the default scope:
+  egress api.rates.test:443   untrusted source, a host you haven't declared as trusted
+
+grapple: this release grants no untrusted source, with or without Touch ID.
+Nothing started, and Touch ID wasn't asked.
+If you trust what api.rates.test sends back, declare it, then run this again:
+  grapple hosts add api.rates.test:443
+```
+
+Exit status 1. The person knows this service, so they declare it. The declaration needs administrator authentication and grants no access.
+
+```text
+$ grapple hosts add api.rates.test:443
+You are declaring api.rates.test:443 as trusted.
+
+Nodes will treat what it sends back like text from your own repos. Anyone who
+controls that host, or can write to what it serves, can steer a node that
+reads it. This gives no node access. Each node still needs your Touch ID
+approval to reach it.
+[Administrator dialog: "grapple is trying to declare api.rates.test:443 as trusted. Enter your password to allow this." You enter your password.]
+Declared api.rates.test:443 as trusted at 16:32.
+```
+
+```text
+$ grapple hosts
+HOST                      DECLARED
+sandbox.paylink.test:443  2026-12-20 17:52
+api.rates.test:443        2026-12-21 16:32
+```
+
+Exit status 0 for both. The same launch now asks for Touch ID, as any egress beyond the default scope does. A package registry can't be declared.
+
+```text
+$ grapple hosts add proxy.golang.org:443
+grapple: proxy.golang.org is on Grapple's package-registry list, and a registry can't be declared as trusted. Nothing changed.
+```
+
+Exit status 1.

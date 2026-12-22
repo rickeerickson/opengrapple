@@ -11,7 +11,7 @@ The person walks through every flow in the [flow list](../README.md#flows), in b
 - Pick 3 to 5 tasks from your own agent work in the last month, where at least one used both Claude Code and Codex. Write each down in one line. Reuse them across flows, so the notes compare like with like.
 - Open the web prototype on the phone and on a desktop browser. See [web/README.md](../web/README.md) for how to open it.
 - For the Signal mockups, paste each bot message into Signal's "Note to Self" on the phone, so it shows at real size and wraps as it would.
-- Read the [design questions from drafting](../README.md#design-questions-from-drafting). Decide D2 before you test F6, since it decides whether the canned high-risk gate is allowed at all. The tests can settle D6 and the questions each mockup index lists.
+- Read the [design questions from drafting](../README.md#design-questions-from-drafting). Accept or change [ADR-023](../../adr/023-trust-labels-and-declared-hosts.md) before you test F6, since it decides whether the canned high-risk gate is allowed at all (D2). The tests can settle D6 and the questions each mockup index lists.
 
 ## How to run a flow
 
@@ -39,7 +39,7 @@ The person walks through every flow in the [flow list](../README.md#flows), in b
 | F3 Import | Would you review every flagged file before pushing? Is it clear where the work landed in the host-owned repo? |
 | F4 Wait and resume | Could you tell why a node was waiting and what it was waiting on? Did native resume and handoff resume need to look different to you? |
 | F5 Low-risk gate | Did the gate message say enough to decide from the phone? When would you narrow a grant instead of approving it? |
-| F6 High-risk gate | Was it clear why the phone could not approve? Did the Touch ID or passkey prompt show the same grant as the message? |
+| F6 High-risk gate | Was it clear why the phone could not approve? Did the Touch ID or passkey prompt show the same grant as the message? Was it clear that declaring a host as trusted and granting egress to it are two decisions? |
 | F7 Stop and kill | Did you know exactly which nodes would stop? Would you trust a stop sent from the phone? |
 | F8 Usage limit | Did you know when work would resume, and on which account? Would you want to switch accounts instead of waiting? |
 | F9 Restart and retry | Did `interrupted` make sense? Would you retry with the same scope or a narrower one? |

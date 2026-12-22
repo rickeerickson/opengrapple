@@ -1,10 +1,10 @@
 # 06. A high-risk gate, approved or denied at the host with Touch ID
 
 - Flow: F6 High-risk gate
-- Requirements: FR-GT-7, FR-CLI-3, FR-CLI-7, SR-1, FR-RN-3, FR-RN-5, FR-GC-3, ADR-009, TM-16
+- Requirements: FR-GT-7, FR-CLI-3, FR-CLI-7, SR-1, FR-RN-3, FR-RN-5, FR-GC-3, ADR-009, ADR-023, TM-16
 - Phone side: [../signal/04-high-risk-gate.md](../signal/04-high-risk-gate.md)
 
-At 10:07 `node_v5bn6e` requests egress to `sandbox.paylink.test:443` and waits. Egress beyond the default scope is high risk, so in local mode only this Mac approves it, with a Touch ID signature (FR-GT-7). Signal shows the gate and accepts only `deny`. The person approves at 10:21. A separate session shows the deny path instead.
+At 10:07 `node_v5bn6e` requests egress to `sandbox.paylink.test:443` and waits. Egress beyond the default scope is high risk, so in local mode only this Mac approves it, with a Touch ID signature (FR-GT-7). The person declared this host as trusted at setup. Without that, Grapple would refuse the request outright (ADR-023, see [10-errors.md](10-errors.md#15-an-undeclared-host-refused-even-with-touch-id-1631)). Signal shows the gate and accepts only `deny`. The person approves at 10:21. A separate session shows the deny path instead.
 
 Before every Touch ID prompt, the CLI prints the grant in Grapple's own text, and the dialog's reason names the same gate and grant (TM-16).
 
@@ -24,6 +24,7 @@ gate_m6t2xh  pending  high risk
 Grant          egress sandbox.paylink.test:443
 Goes to        node_v5bn6e and its future children, until node_v5bn6e ends
 Why high risk  egress beyond the default scope. The node could send workspace data to this host.
+Host trust     declared trusted by you on 2026-12-20
 Node           node_v5bn6e, claude on claude-main, waiting since 10:07
 Goal           goal_q4m8tz  "Add retry logic to the payments client"
 Scope          asked against v1. Approving makes v2.
@@ -51,6 +52,7 @@ $ grapple gates --json
       "attaches_to": "node_and_future_children",
       "risk": "high",
       "risk_reasons": ["egress beyond the default scope"],
+      "host_trust": {"declared": true, "declared_at": "2026-12-20T17:52:40-08:00"},
       "decide_with": ["cli-touch-id"],
       "signal": {"sent_at": "2026-12-21T10:07:33-08:00", "accepts": ["deny"]},
       "scope_version": 1,
@@ -78,6 +80,7 @@ You are approving a high-risk grant.
 Grant          egress sandbox.paylink.test:443
 Goes to        node_v5bn6e and its future children, until node_v5bn6e ends
 Why high risk  egress beyond the default scope. The node could send workspace data to this host.
+Host trust     declared trusted by you on 2026-12-20
 Node           node_v5bn6e, claude on claude-main, waiting since 10:07
 Goal           goal_q4m8tz  "Add retry logic to the payments client"
 Scope          v1 becomes v2

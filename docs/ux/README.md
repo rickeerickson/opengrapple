@@ -1,7 +1,7 @@
 # Grapple UX mockups
 
 - Status: Draft, for the Phase 2 tests
-- Updated: 2026-12-20
+- Updated: 2026-12-22
 - Related: [plan.md](../plan.md#phase-2-ux-mockup-and-testing), [requirements.md](../requirements.md), [ADR-019](../adr/019-deployment-modes-and-api.md), [ADR-015](../adr/015-phone-gate-channel.md)
 
 These mockups show how the person starts, watches, steers, and stops work before any engine code exists. They are design documents, not specs. Where a mockup and a requirement disagree, the requirement wins until a test note changes it.
@@ -38,6 +38,7 @@ Every mockup uses this data, so the CLI, Signal, and web views of one moment agr
 | --- | --- |
 | Workcell | v2.0.0, built from source (ADR-020) |
 | Repos the person declares as their own | `~/src/payments` and `~/src/ledger-schema`. Grapple's host-owned copies are named `payments` and `ledger-schema`. |
+| Hosts the person declares as trusted | `sandbox.paylink.test:443` (ADR-023, proposed) |
 | Accounts | `claude-main` (harness `claude`, API key, concurrency cap 2) and `codex-main` (harness `codex`, API key, concurrency cap 1) |
 | Signal bot number | +1 555 0100 |
 | Approver's Signal number | +1 555 0142, primary device pinned at setup on 2026-12-20 |
@@ -59,7 +60,7 @@ Every mockup uses this data, so the CLI, Signal, and web views of one moment agr
 | Gate | Node | Grant | Risk | Resolved |
 | --- | --- | --- | --- | --- |
 | `gate_k3r8vb` | `node_p7xk3r` | `repo.read` on `ledger-schema` | Low | Approved over Signal at 09:36 |
-| `gate_m6t2xh` | `node_v5bn6e` | egress `sandbox.paylink.test:443` | High (egress beyond the default scope) | Approved at the host CLI with Touch ID at 10:21. One CLI transcript shows the deny path instead. |
+| `gate_m6t2xh` | `node_v5bn6e` | egress `sandbox.paylink.test:443` | High (egress beyond the default scope, to a declared host) | Approved at the host CLI with Touch ID at 10:21. One CLI transcript shows the deny path instead. |
 
 | Time | Event |
 | --- | --- |
@@ -145,10 +146,10 @@ Writing the mockups turned up these questions before any test ran. Each one need
 | ID | Question | Raised in | Recommendation |
 | --- | --- | --- | --- |
 | D1 | What counts as a turn? ADR-021 ends a turn at each result event, one per prompt, but budgets and the canned data count model turns, which Grapple can't stop one at a time inside a session. | CLI C1 | Count model turns, as the harness reports them. Pass the remaining cap to a harness that takes a turn limit, and stop the run at the first reported turn past the cap otherwise, recording the overshoot. Reword FR-GR-9 to match. |
-| D2 | Is a response from an approved egress host an untrusted source? ADR-009 doesn't say. If it is, `gate_m6t2xh` must be refused until Phase 4, and `node_h2c9wd`'s 10:48 resume must be a handoff. | CLI C3 | Treat it as untrusted unless the person declares the host as their own, as with repos, through a new ADR that amends ADR-009. Then change the canned high-risk gate to a declared host or to another high-risk grant. Decide before the F6 test. |
+| D2 | Is a response from an approved egress host an untrusted source? ADR-009 doesn't say. | CLI C3 | Answered in [ADR-023](../adr/023-trust-labels-and-declared-hosts.md), proposed. It is untrusted unless the person declares the host as trusted. The canned data declares `sandbox.paylink.test:443`, so `gate_m6t2xh` stays a high-risk gate the person can approve. |
 | D3 | Notices per run or per goal? FR-RN-6 says runs, and goal 1 alone has 7 runs. | Signal C1, CLI C7 | Reword FR-RN-6. Start, end, and stop apply to the goal's root, and failure and usage-limit notices to any run in the goal. |
 | D4 | What do `kill` and `import` take? FR-CLI-4, FR-CLI-8, and FR-EX-8 name runs, and the mockups take goals, nodes, and runs, with refs per node. | Signal C7, CLI C2 | Reword the three requirements to take a goal, node, or run. |
-| D5 | Five commands appear in no requirement: `retry`, `signal`, `key`, `accounts`, and `narrow`. | CLI C5 | List them in the CLI requirements after the tests confirm them. |
+| D5 | Six commands appear in no requirement: `retry`, `signal`, `key`, `accounts`, `hosts`, and `narrow`. | CLI C5 | List them in the CLI requirements after the tests confirm them. |
 | D6 | How strong must a deny be? A CLI deny needs Touch ID (FR-CLI-3), while the phone denies a high-risk gate with only a code. | CLI C4, Signal C6 | Decide after the F6 test. A deny fails closed, like a stop, so the lean is to need no presence check on either channel. |
 | D7 | When does a stale decision get asked again? ADR-022 asks again in every stale case. | Signal C3, CLI C8 | Ask again only after a scope change. Refuse a decision on a closed or expired gate. Record it when ADR-022 next changes. |
 | D8 | Does `request_capability` carry a reason? No document gives it one, and every mockup shows one. | Signal C4 | Add a required reason to FR-MCP-1 and FR-GT-1, shown as agent text. |

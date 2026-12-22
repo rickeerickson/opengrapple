@@ -1,7 +1,7 @@
 # 04. High-risk gate
 
 - Flow: F6 High-risk gate
-- Requirements: FR-GT-7, SR-1, FR-CLI-3, FR-GC-3, FR-GC-4, FR-GC-5, ADR-009, ADR-015
+- Requirements: FR-GT-7, SR-1, FR-CLI-3, FR-GC-3, FR-GC-4, FR-GC-5, ADR-009, ADR-015, ADR-023
 - Data: `gate_m6t2xh` on `node_v5bn6e`, goal 1, code `QM6WTE`
 
 Egress beyond the default scope is a high-risk grant (SR-1, ADR-009). In local mode only the host CLI approves one, with a Touch ID signature (FR-GT-7). Signal shows the gate so the person knows it is waiting, and offers no way to approve it.
@@ -16,6 +16,7 @@ High-risk gate, approve at the Mac
 Grant: egress sandbox.paylink.test:443
 Risk: high, egress beyond the
 default scope
+Host: declared trusted by you
 To: node_v5bn6e and its future
 children
 Until: node_v5bn6e ends
@@ -44,6 +45,7 @@ against PayLink."
 
 - The kind line says where to approve, so the lock-screen preview alone tells the person to go to the Mac.
 - The grant line is never cut, even when a long host name makes it wrap.
+- The host line says the person declared this host. Grapple refuses a request for any other host, so it never becomes a Signal gate (ADR-023).
 - The message has no `approve` line. The code accepts only `deny`, as the canned data sets it. Whether Signal should take a deny here at all is open question 1 in the [README](README.md#open-questions).
 
 ## 2. The person replies approve and is refused

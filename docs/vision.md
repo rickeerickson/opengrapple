@@ -128,7 +128,7 @@ A node moves through `pending`, `running`, and `waiting` (on gates, children, or
 Workcell gives the guest only a placeholder for the harness credential and swaps in the real value at its proxy, so a node can use the credential while it runs but can't copy it out (ADR-020). Workspace data can still leave through the provider API. When a run uses Remote Control, any device signed in to the person's claude.ai account can send that session messages and answer its prompts, outside Grapple's record and Signal's device check. Every coding node therefore holds private data and a provider connection it can use with the person's account. The plan accepts this risk until Phase 4, with limits:
 
 - One harness credential per sandbox.
-- No untrusted input. Runs work only on the person's own repos, with no web fetch or search tools and no package registries. Claude Code's web search runs on Anthropic's side, past the egress allowlist, so the run excludes it. A task that needs untrusted input doesn't run under Grapple until then.
+- No untrusted input. Runs work only on the person's own repos, with no web fetch or search tools, no package registries, and no egress host the person hasn't declared as trusted (ADR-023). Claude Code's web search runs on Anthropic's side, past the egress allowlist, so the run excludes it. A task that needs untrusted input doesn't run under Grapple until then.
 - Each run records which credential it used and how it was bound.
 - Once Phase 4 brokers logins on every runner, the person rotates every credential Grapple used.
 
@@ -139,7 +139,7 @@ From Phase 4, every runner brokers credentials, through Workcell or [Warden](htt
 - **Capability narrowing.** Grapple rejects a spawn that asks for more than the parent holds.
 - **Lifetime bounds.** A child's deadline is no later than its parent's.
 - **Budget caps.** Goal counters with per-node caps. Concurrent turns can overshoot a cap by at most the turns in progress, and Grapple records the overshoot.
-- **Lethal trifecta.** Simon Willison's [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) is access to private data, exposure to untrusted content, and a way to send data out. Every coding node already holds a form of all three through its login, its repo, and its provider connection. Grapple treats any grant that adds to them as high-risk (SR-1). ADR-009 defines which sources count as untrusted.
+- **Lethal trifecta.** Simon Willison's [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) is access to private data, exposure to untrusted content, and a way to send data out. Every coding node already holds a form of all three through its login, its repo, and its provider connection. Grapple treats any grant that adds to them as high-risk (SR-1). ADR-009 defines which sources count as untrusted, and ADR-023 proposes the rule for egress hosts.
 
 ## Adapter capabilities
 

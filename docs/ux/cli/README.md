@@ -19,7 +19,7 @@ Each transcript is a scripted terminal session in local mode, with every line th
 | [07-stop-and-kill.md](07-stop-and-kill.md) | F7 | `kill` of a subtree, the goal stopped from the phone, and `kill` by run ID |
 | [08-usage-limit.md](08-usage-limit.md) | F8 | The account hold in `status`, `accounts`, and `logs`, and the handoff with a digest |
 | [09-restart-and-retry.md](09-restart-and-retry.md) | F9 | The daemon recovering, an `interrupted` node, `retry`, and the node's runs |
-| [10-errors.md](10-errors.md) | F10 | Usage errors, daemon down, `explain` and `verify` refusals, launches beyond the default scope, cancelled Touch ID, stale, resolved, and expired gates, an unverified import, the Signal channel off, and refused Signal replies |
+| [10-errors.md](10-errors.md) | F10 | Usage errors, daemon down, `explain` and `verify` refusals, launches beyond the default scope, cancelled Touch ID, stale, resolved, and expired gates, an unverified import, the Signal channel off, refused Signal replies, and an undeclared host |
 
 ## How to read a transcript
 
@@ -53,6 +53,8 @@ Every command that takes an ID accepts the full ID or a unique prefix of at leas
 | `grapple retry <node>` | `--scope <file>` (same or narrower only), `--json` | 0 started; 1 not `failed` or `interrupted`, or a check refused; 2 | F9 |
 | `grapple import <goal\|node\|run>` | `--unverified` (run IDs only), `--json` | 0 imported; 1 unverified run, nothing to import; 2 | F3, F10 |
 | `grapple accounts` | `--json` | 0; 1 | F8 |
+| `grapple hosts` | `--json` | 0; 1 | F10 |
+| `grapple hosts add <host:port>` | none. Needs administrator authentication (ADR-023). | 0 declared; 1 cancelled, or a package registry; 2 usage | F10 |
 | `grapple version`, `grapple help [<command>]` | none | 0 | F1 |
 | `grapple serve` | the daemon. launchd starts it as `_grapple`. | not for the person | none |
 
@@ -134,7 +136,7 @@ Design choices for the person to test or decide.
 12. **No automatic retry after a stale decision.** The CLI makes the person run `approve` again and read the new scope version.
 13. **`run` while Signal is off.** It runs and says no notice went out. The host CLI is a channel of its own, so refusing seemed wrong.
 14. **Two kinds of trust.** JSON marks every agent text `"untrusted": true` (ADR-003), while a result's trust label can be `trusted` (ADR-009). Decide whether the field needs another name, e.g. `"author": "agent"`.
-15. **Registry list.** Grapple needs a list of package-registry hosts to tell an untrusted registry from a plain egress host. Decide who maintains it.
+15. **Registry list.** Grapple needs a list of package-registry hosts, so nobody declares one as trusted and a refusal can name it (ADR-023). Decide who maintains it.
 16. **Child tasks as agent text.** The parent's agent writes a child's task, so the CLI shows it under `agent wrote:`. The web mockup shows child tasks as plain titles. Decide one rule for every client.
 17. **Signal captcha.** signal-cli registration asks for a captcha in a browser. Confirm in Phase 3 whether it does, and whether setup should open the page itself.
 
@@ -144,9 +146,9 @@ The transcripts follow the requirements where these disagree, except where noted
 
 - **C1. What a turn is.** ADR-021 counts a turn end at Claude Code's result event, one per prompt. The canned usage counts 27 turns over three runs of `node_h2c9wd`, so it counts model turns. FR-GR-9 says Grapple starts a turn only while under the caps, which it can't do for model turns inside one `claude -p` session. It can only stop the run. The transcripts use `turn.ended` for the result event, `usage.reported` for each model turn, and count model turns in `TURNS`. FR-GR-9 and FR-AC-2 need the word settled.
 - **C2. Command targets and ref names.** FR-CLI-4 and FR-CLI-8 name `<run>`, and FR-EX-8 imports into "a ref namespace for that run". The canned data uses `grapple kill node_y7d3ka`, `grapple import goal_q4m8tz`, and `refs/grapple/q4m8tz/<node>`. The CLI takes goal, node, and run IDs, writes node refs for a goal or node import, and writes `refs/grapple/<goal>/runs/<run>` for a run import. The requirements need the wider targets.
-- **C3. Is an approved API host an untrusted source?** ADR-009 lists web content as untrusted, and responses from any egress host are text no one on the person's side wrote. If `sandbox.paylink.test` counts, `gate_m6t2xh` must be refused until Phase 4, `node_v5bn6e`'s result carries an untrusted label, and `node_h2c9wd`'s 10:48 resume must be a handoff, not native. The transcripts follow the canned data and treat it as egress only. ADR-009 needs a rule.
+- **C3. Is an approved API host an untrusted source?** Answered on 2026-12-22 by ADR-023, proposed. A response is untrusted unless the person declares the host as trusted. The canned data declares `sandbox.paylink.test:443`, so `gate_m6t2xh` can be approved, `node_v5bn6e`'s result is trusted, and `node_h2c9wd`'s 10:48 resume is native. [10-errors.md](10-errors.md) shows an undeclared host.
 - **C4. Deny is easier from the phone.** FR-CLI-3 puts Touch ID on every CLI decision, deny included. The canned Signal code denies `gate_m6t2xh` with no presence check. Both follow their sources. Decide whether a CLI deny needs Touch ID.
-- **C5. Commands no requirement names.** `retry` (FR-LC-5 implies it), `signal on`, `off`, `setup`, and `status` (FR-GC-6 and FR-GC-4 imply them), `key`, `accounts`, and `narrow`. FR-EX-9's test narrows a waiting node's scope, and the Signal mockup's stale variant narrows at the Mac, but no requirement names the command. FR-CLI should list them.
+- **C5. Commands no requirement names.** `retry` (FR-LC-5 implies it), `signal on`, `off`, `setup`, and `status` (FR-GC-6 and FR-GC-4 imply them), `key`, `accounts`, `hosts` (ADR-023 implies it), and `narrow`. FR-EX-9's test narrows a waiting node's scope, and the Signal mockup's stale variant narrows at the Mac, but no requirement names the command. FR-CLI should list them.
 - **C6. The ID alphabet.** Resolved on 2026-12-20. The canned data now names Crockford's base32 alphabet, and `node_j8f4hu` became `node_j8f4hv`.
 - **C7. Notices per goal.** FR-RN-6 speaks of runs. The canned data sends one start notice per goal, and the transcripts follow it, as the Signal mockups do (their C1).
 - **C8. "Asks again".** ADR-022 asks again after any stale decision. The CLI asks again only after a scope change, and refuses a decision on a closed or expired gate outright, as the Signal mockups do (their C3).

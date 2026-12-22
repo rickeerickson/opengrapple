@@ -4,7 +4,7 @@
 - Requirements: FR-GC-4, FR-GC-6, FR-CLI-3, SR-8, NFR-5, the [Signal setup checklist](../../threat-model.md#signal-setup-checklist)
 - Phone side: [../signal/01-setup.md](../signal/01-setup.md)
 
-Setup runs on Sunday 2026-12-20. `grapple setup` creates the daemon's user, builds Workcell, takes the person's repos and accounts, and enrolls the Touch ID key. `grapple signal setup` pairs the phone. The key change and re-pin run on Tuesday 2026-12-22.
+Setup runs on Sunday 2026-12-20. `grapple setup` creates the daemon's user, builds Workcell, takes the person's repos, trusted hosts, and accounts, and enrolls the Touch ID key. `grapple signal setup` pairs the phone. The key change and re-pin run on Tuesday 2026-12-22.
 
 ## 1. Install and set up local mode
 
@@ -17,23 +17,23 @@ grapple 0.1.0 (darwin/arm64)
 $ grapple setup
 Grapple setup for local mode on this Mac.
 
-Setup asks for administrator authentication twice: once to create the
-daemon's user and install it, and once to enroll your Touch ID key. Signal
-pairing comes after, with grapple signal setup.
+Setup asks for administrator authentication to create the daemon's user and
+install it, to declare any hosts you trust, and to enroll your Touch ID key.
+Signal pairing comes after, with grapple signal setup.
 
-Step 1 of 6. Check this Mac
+Step 1 of 7. Check this Mac
   Apple Silicon                         ok
   Touch ID                              ok, 2 fingerprints enrolled
   Go toolchain and Xcode command line   ok, needed to build Workcell
 
-Step 2 of 6. Build Workcell
+Step 2 of 7. Build Workcell
   Workcell v2.0.0 at commit 5a0008ef    built from source with cgo
   Entitlement                           signed ad hoc with com.apple.security.virtualization
   Kernel                                fetched from the pinned URL, SHA-256 matches
   Root image                            fetched per pins/debian.json, SHA-256 matches
   Guest init and image tools            built
 
-Step 3 of 6. Create the daemon's user and install it
+Step 3 of 7. Create the daemon's user and install it
   Grapple's daemon runs as its own macOS user, _grapple. Your other
   processes, including agents you run outside Grapple, can't read its
   Signal keys, its default scope, or its gate records.
@@ -49,7 +49,7 @@ Step 3 of 6. Create the daemon's user and install it
   Cache grapple-tools                   filled with git, the launch wrapper, the MCP relay,
                                         and the pinned Codex CLI (SHA-256 matches)
 
-Step 4 of 6. Your repos
+Step 4 of 7. Your repos
   Grapple treats only the repos you list here as your own. Runs clone from
   Grapple's copy of each one, never from your checkout.
   Repo path, or Enter to finish: ~/src/payments
@@ -58,7 +58,17 @@ Step 4 of 6. Your repos
     ledger-schema   sent main as a git bundle. Grapple's copy: /Library/Grapple/repos/ledger-schema.git
   Repo path, or Enter to finish:
 
-Step 5 of 6. Accounts
+Step 5 of 7. Hosts you trust
+  A run reaches no host but its model provider. A node can ask for one you
+  list here, and each request still needs your Touch ID. Nodes treat what a
+  listed host sends back like text from your own repos. Grapple refuses
+  requests for any other host.
+  Host and port, or Enter to finish: sandbox.paylink.test:443
+  Host and port, or Enter to finish:
+[Administrator dialog: "grapple is trying to declare sandbox.paylink.test:443 as trusted. Enter your password to allow this." You enter your password.]
+    sandbox.paylink.test:443   declared as trusted. No node has access to it yet.
+
+Step 6 of 7. Accounts
   Each account is one harness credential. This release takes API keys.
   Account name, or Enter to finish: claude-main
     Harness (claude or codex): claude
@@ -72,7 +82,7 @@ Step 5 of 6. Accounts
     codex-main      stored for _grapple. A run gets only a Workcell placeholder for it.
   Account name, or Enter to finish:
 
-Step 6 of 6. Touch ID key
+Step 7 of 7. Touch ID key
   Grapple makes a key in this Mac's Secure Enclave that needs Touch ID for
   each use. Every gate decision from this Mac, and every launch with scope
   beyond the default scope, counts only with its signature.
@@ -87,6 +97,7 @@ Step 6 of 6. Touch ID key
 Setup complete at 17:58.
 
   Repos            payments, ledger-schema
+  Trusted hosts    sandbox.paylink.test:443
   Accounts         claude-main (claude, 2 at once), codex-main (codex, 1 at once)
   Default budget   120 turns, 8,000,000 tokens, 600 tool calls per goal
                    40 turns, 3,000,000 tokens, 250 tool calls per node
