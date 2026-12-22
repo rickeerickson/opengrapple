@@ -1,10 +1,10 @@
 # 04. High-risk gate
 
 - Flow: F6 High-risk gate
-- Requirements: FR-GT-7, SR-1, FR-CLI-3, FR-GC-3, FR-GC-4, FR-GC-5, ADR-009, ADR-015, ADR-023
+- Requirements: FR-GT-7, SR-1, FR-CLI-3, FR-GC-3, FR-GC-4, FR-GC-5, ADR-015, ADR-023
 - Data: `gate_m6t2xh` on `node_v5bn6e`, goal 1, code `QM6WTE`
 
-Egress beyond the default scope is a high-risk grant (SR-1, ADR-009). In local mode only the host CLI approves one, with a Touch ID signature (FR-GT-7). Signal shows the gate so the person knows it is waiting, and offers no way to approve it.
+Egress beyond the default scope is a high-risk grant (SR-1, ADR-023). In local mode only the host CLI approves one, with a Touch ID signature (FR-GT-7). Signal shows the gate so the person knows it is waiting, and offers no way to approve it.
 
 ## 1. The gate
 

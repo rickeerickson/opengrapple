@@ -1,7 +1,7 @@
 # 10. Errors, refusals, and rejected decisions
 
 - Flow: F10 Errors
-- Requirements: FR-RN-3, FR-RN-5, FR-GC-3, FR-GC-4, FR-GC-5, FR-GC-6, FR-GT-6, FR-CLI-3, FR-CLI-7, SR-1, SR-9, NFR-1, ADR-009, ADR-021, ADR-022, ADR-023
+- Requirements: FR-RN-3, FR-RN-5, FR-GC-3, FR-GC-4, FR-GC-5, FR-GC-6, FR-GT-6, FR-CLI-3, FR-CLI-7, SR-1, SR-9, NFR-1, ADR-021, ADR-022, ADR-023
 - Phone side: [../signal/06-rejected-replies.md](../signal/06-rejected-replies.md)
 
 Each section is one refusal. Usage errors exit with status 2, and every other refusal exits with status 1 (FR-CLI-7). Errors go to stderr with a `grapple:` prefix, and the context lines before them go to stdout.
@@ -289,7 +289,7 @@ TIME      SOURCE    NODE         EVENT               DETAIL
 
 ## 9. A package registry, refused even with Touch ID, 16:24
 
-A package registry is an untrusted source (ADR-009). Until untrusted sources can be granted at all, Grapple refuses one at launch and on request, and doesn't ask for Touch ID, since a signature can't change the answer (SR-9).
+A package registry is an untrusted source (ADR-023). Until untrusted sources can be granted at all, Grapple refuses one at launch and on request, and doesn't ask for Touch ID, since a signature can't change the answer (SR-9).
 
 ```text
 $ cat upgrade-scope.toml

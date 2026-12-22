@@ -1,7 +1,7 @@
 # Workcell fit answers
 
 - Status: Answered against Workcell v2. Questions 1, 3, 4, 5, and 6 and session resume confirmed live. Question 7 answered from source. Questions 2 and 8 need the maintainer's login, phone, or administrator access.
-- Updated: 2026-12-14
+- Updated: 2026-12-22
 - Related: [plan.md Phase 1](plan.md#phase-1-design), [ADR-020](adr/020-sandbox-backend-workcell-v2.md), ADR-021, ADR-022, [architecture.md](architecture.md)
 
 Phase 1 asks eight questions about whether Workcell can hold what Grapple needs. This page answers each one against Workcell v2, at tag `v2.0.0`, commit [`5a0008ef`](https://github.com/omkhar/workcell/tree/5a0008ef93b5f3dcd78ca7bf151a38f06e406115). Paths below are relative to that tree.
@@ -128,6 +128,11 @@ Workcell's maintainer replaced v1 with v2 on 2026-12-12 (`omkhar/workcell` PR #1
   - Live with a dummy token, the unnarrowed binding got "401 OAuth access token is invalid". The narrowed one got six `binding_mismatch` denials, then two `secret granted` records on `/v1/`.
   - A real token wasn't tried. ADR-021 depends on that check.
 - **Codex.** `workcell update codex` fails, because the pin has no release (`pins/codex.json:27`). A ChatGPT login needs a sign-in flow v2 hasn't tested against a real provider, and the broker holds sign-in tokens for one session only (`docs/providers.md:69-75`, `internal/proxy/signin.go:20`). Codex on an API key needs its binary in a tools cache.
+  - **Rechecked live, 2026-12-22.** Upstream `main` at `b5ba9e60`, 14 commits after `v2.0.0`, pins Codex v0.179.0 with a signature identity (`pins/codex.json`). `workcell update codex` installed it with the pinned digest. `v2.0.0` still refuses.
+  - In a session on that build, `codex exec --json` ran from `/opt/codex/bin/codex` with only `api.openai.com` allowed. The guest held a placeholder, the audit log recorded `secret granted`, and OpenAI answered 401 for the dummy key, over WebSocket and then HTTPS. The log verified.
+  - OpenAI's 401 text repeats the first and last characters of the key it got, so part of a rejected key reaches the guest.
+  - Codex also tried `chatgpt.com` and `api.github.com`. The proxy denied both, and the run went on without them.
+  - A subscription sign-in is still unsupported for every provider (`docs/providers.md` at `b5ba9e60`).
 - **Root in the guest.** Commands run as uid 0 (`README.md:33-36`). Claude Code refuses `--dangerously-skip-permissions` and `--permission-mode bypassPermissions` as root. `useradd`, `chown -R` on the copy, and `runuser -u agent` work, and so does `IS_SANDBOX=1`. Live, `init` showed `"permissionMode":"bypassPermissions"` under both.
 - **macOS assurance.** v2's macOS gate enforces I2, I3, I4, I6, I7, I8, I11, I12, and P1. I1, I5, I9, I10, I13, and I14 have no passing macOS test (`docs/threat-model.md:47-48`, `escape/enforced-macos.txt`). The macOS gate path wasn't run when `CONTRIBUTING.md:28-29` was written. The README says the macOS network path isn't there (`README.md:96-97`), but networking worked in every live run.
 - **Upstream budget.** Product code is at 15000 of 15000 lines, and test code at 28495 of 28500, as `scripts/check.sh` printed in a live run (`scripts/check.sh:116-117`). A new option must replace an old one or cite a defect that reached a user (`CLAUDE.md:21-23`). An upstream change has to delete as many lines as it adds.
@@ -139,7 +144,7 @@ Workcell's maintainer replaced v1 with v2 on 2026-12-12 (`omkhar/workcell` PR #1
 - **A real Claude subscription token through the placeholder binding.** It needs the maintainer's login, and it raises the provider-terms question in the plan's risks.
 - **Remote Control.** It needs a claude.ai login and the phone.
 - **Workcell under a separate macOS user and from launchd.** It needs administrator authentication.
-- **A Codex ChatGPT sign-in.** It needs a login, and Workcell has no Codex release.
+- **A Codex ChatGPT sign-in.** It needs a login, and Workcell doesn't support one.
 - **A full model turn.** It needs a real credential.
 - **Workcell's macOS escape suite, `GATE_MACOS=1`.** It needs root-made `lo0` aliases, `pf` rules, and a root-owned bind helper (`escape/sandbox/workcell_darwin.go:35`).
 - **Question 7 live.** The source and the unit test's table settle it.

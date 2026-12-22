@@ -67,7 +67,7 @@ Checked on 2026-12-09. Vendor features change quickly, so the plan checks them a
 | Gate | A pending decision recorded on a node, e.g. a capability request. A person resolves it. |
 | High-risk grant | Secrets, new egress hosts, push or publish rights, and anything else SR-1 marks. In local mode only the host CLI approves one, with Touch ID. In server mode the mobile/web client can too, with passkey step-up. |
 | Gate channel | Where gates and run notices reach a person and their decisions and commands come back. Both modes have the host CLI and Signal, and server mode adds the mobile/web client. |
-| Budget | Per-goal counters of turns, tokens, and tool calls, with a cap per node. Wall-clock limits are deadlines, not budgets. |
+| Budget | Per-goal counters of model turns, tokens, and tool calls, with a cap per node. Wall-clock limits are deadlines, not budgets. |
 | Runtime interface | The contract every way of running an agent implements. It starts a run with a scope and an account, streams events, and stops. Turn-end reporting, per-turn usage, session resume, and a per-tool-call decision hook are optional. |
 | Adapter | An implementation of the runtime interface. A CLI adapter wraps a harness CLI such as `claude` or `codex`. A direct-API adapter calls a provider's API. |
 | Account | The model-provider login or API key an adapter runs under. Every run that uses it shares its usage limits. |
@@ -138,8 +138,8 @@ From Phase 4, every runner brokers credentials, through Workcell or [Warden](htt
 
 - **Capability narrowing.** Grapple rejects a spawn that asks for more than the parent holds.
 - **Lifetime bounds.** A child's deadline is no later than its parent's.
-- **Budget caps.** Goal counters with per-node caps. Concurrent turns can overshoot a cap by at most the turns in progress, and Grapple records the overshoot.
-- **Lethal trifecta.** Simon Willison's [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) is access to private data, exposure to untrusted content, and a way to send data out. Every coding node already holds a form of all three through its login, its repo, and its provider connection. Grapple treats any grant that adds to them as high-risk (SR-1). ADR-009 defines which sources count as untrusted, and ADR-023 proposes the rule for egress hosts.
+- **Budget caps.** Goal counters with per-node caps. Grapple counts what the harness reports, stops a run at the first report past a cap, and records the overshoot.
+- **Lethal trifecta.** Simon Willison's [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) is access to private data, exposure to untrusted content, and a way to send data out. Every coding node already holds a form of all three through its login, its repo, and its provider connection. Grapple treats any grant that adds to them as high-risk (SR-1). ADR-023 defines which sources count as untrusted.
 
 ## Adapter capabilities
 
@@ -190,7 +190,7 @@ For the finished product:
 
 The proof of concept is plan Phase 3, local mode. Phases 1 and 2 design it and test its experience first. It runs for one person on an Apple Silicon Mac. It costs nothing beyond the person's existing Claude and ChatGPT subscriptions and a phone number for the Signal bot.
 
-- **Runtimes.** The `claude` CLI on an API key, or on the person's subscription if the real-token check passes, with one credential per sandbox (ADR-021). How Codex runs is open in ADR-021. A direct-API adapter can replace a CLI adapter later behind the same runtime interface.
+- **Runtimes.** The `claude` CLI on an API key, or on the person's subscription if the real-token check passes, with one credential per sandbox (ADR-021). ADR-024 proposes Codex on an API key. A direct-API adapter can replace a CLI adapter later behind the same runtime interface.
 - **Sandbox.** Workcell v2, with a microVM per run (ADR-020).
 - **Phone.** Signal for notices, stops, and low-risk approvals. Remote Control for Claude Code prompts waits until Workcell supports a subscription sign-in. High-risk grants go to the host CLI with Touch ID. signal-cli connects out, so the Mac needs no public address.
 - **Waiting.** A CLI run ends when its turn ends. A node that waits ends its turn, Grapple stops its sandbox, and Grapple resumes the node in a new sandbox once every blocker resolves, from its own transcript where the sandbox carries one and from a handoff otherwise (ADR-017).

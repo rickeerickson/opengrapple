@@ -1,9 +1,9 @@
 # ADR-023: Trust labels, the trifecta rule, and declared hosts
 
-- Status: Proposed
+- Status: Accepted by the maintainer on 2026-12-22
 - Date: 2026-12-22
 - Needed by: Phase 3
-- Supersedes: ADR-009, once accepted
+- Supersedes: ADR-009
 - Related: SR-1, SR-9, FR-GT-7, FR-RN-3, FR-KG-3, ADR-002, ADR-009, ADR-020, ADR-022, TM-14, [vision safety model](../vision.md#safety-model), [design question D2](../ux/README.md#design-questions-from-drafting)
 
 ## Context

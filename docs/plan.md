@@ -31,7 +31,7 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
 | --- | --- | --- |
 | Host | The maintainer's Apple Silicon Mac | Already owned |
 | Sandbox | Workcell v2 at `v2.0.0`, built from source, with a microVM per run (ADR-020) | Free, Apache-2.0 |
-| Models | The `claude` CLI on an API key, or on the maintainer's subscription if the real-token check passes, with one credential per sandbox as a Workcell placeholder (ADR-021). How Codex runs is open in ADR-021. | Existing subscriptions, or API usage billed per token |
+| Models | The `claude` CLI on an API key, or on the maintainer's subscription if the real-token check passes, with one credential per sandbox as a Workcell placeholder (ADR-021). ADR-024 proposes Codex on an API key. | Existing subscriptions, or API usage billed per token |
 | Phone | Signal through signal-cli with its own phone number. Remote Control waits until Workcell supports a subscription sign-in (ADR-021). | One phone number |
 | Phone to backend | None. signal-cli connects out. | None |
 
@@ -107,8 +107,8 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - The test protocol and note template in [docs/ux/tests/](ux/tests/README.md).
   - [api-coverage.md](ux/api-coverage.md), which maps every mocked command and screen to a resource in ADR-019's form and names four gaps. The largest is G1, how the daemon checks administrator authentication.
   - [ADR-010](adr/010-mobile-web-client.md), proposed, for the tests to confirm or change.
+  - [ADR-023](adr/023-trust-labels-and-declared-hosts.md), accepted on 2026-12-22, which answers design question D2 for the high-risk gate in F6.
 - **Remaining.**
-  - The maintainer accepts or changes [ADR-023](adr/023-trust-labels-and-declared-hosts.md), which answers design question D2, before testing F6.
   - The maintainer walks every flow and writes its note.
   - Each finding is fixed in the mockups and docs or deferred with a reason, and ADR-010 gets the results.
   - A Phase 2 issue lists the deliverables and requirement IDs, per [How we work](#how-we-work).
@@ -249,7 +249,7 @@ These P3 items have no phase yet. Each one needs a phase that shows the need.
 | 006 | Credential broker | Proposed: brokered OAuth logins and API keys, through Workcell's broker or Warden, with changes made in their repos | Phase 4 |
 | 007 | Claude Code integration | Decided: each run is a headless foreground Workcell launch with stream-json output and web tools excluded. Grapple checks `--dry-run` before launch, the `launch` audit record and the proxy container during the run, and the signed audit chain after. Nodes reach Grapple's MCP server through a two-part Workcell change, with a file relay as the fallback. Superseded by ADR-021 for Workcell v2. | Phase 3 |
 | 008 | Who picks a child's harness and model | Decided: the parent proposes, and policy approves or rejects with a reason. Grapple never substitutes a model quietly. | Phase 3 |
-| 009 | Trust labels and the trifecta rule | Decided: the default scope, which sources count as untrusted, and which grants SR-1 marks high-risk. Web content, issue and PR text from other people, package registries, and output from a node that read any of them count as untrusted. ADR-023 proposes to supersede it. | Phase 3 |
+| 009 | Trust labels and the trifecta rule | Decided: the default scope, which sources count as untrusted, and which grants SR-1 marks high-risk. Web content, issue and PR text from other people, package registries, and output from a node that read any of them count as untrusted. Superseded by ADR-023. | Phase 3 |
 | 010 | Mobile/web client | Proposed: a PWA over Tailscale, confirmed or changed by the Phase 2 tests | Phase 5 |
 | 011 | Where knowledge content lives for self-hosted runners | Proposed: on the runner, with metadata and references in the control plane | Later |
 | 012 | Module path and org move | Proposed: change the module path before the first tagged release | First tag |
@@ -263,7 +263,8 @@ These P3 items have no phase yet. Each one needs a phase that shows the need.
 | 020 | Sandbox backend on Workcell v2 | Decided: Workcell v2 at `v2.0.0`, built from source, with a microVM per run behind the backend interface. The guest gets a copy of the clone, a read-only tools cache, and placeholder credentials, and work comes back through `workcell pull`. Supersedes ADR-005. | Phase 3 |
 | 021 | Claude Code integration on Workcell v2 | Decided: each run is one `workcell run` with Claude Code headless, the prompt on stdin, and web tools excluded. Grapple checks `workcell explain` before launch and `workcell verify` during and after. Nodes reach Grapple's MCP server over a stdio relay on the run's stdin and stdout. Supersedes ADR-007. | Phase 3 |
 | 022 | Wait, resume, and durable execution on Workcell v2 | Decided: ADR-017's design on Workcell v2. Native resume pulls the transcript and restages only it, a node's work carries to its next session as its bundle, a node is stopped when its `workcell run` process exits, and crash fencing uses `workcell ls` and `workcell rm`. Supersedes ADR-017. | Phase 3 |
-| 023 | Trust labels, the trifecta rule, and declared hosts | Proposed: ADR-009's rules, plus one for egress hosts. A response from a host is untrusted unless the person declares that host as trusted. Egress to a declared host is still a high-risk grant. Supersedes ADR-009. | Phase 3 |
+| 023 | Trust labels, the trifecta rule, and declared hosts | Decided: ADR-009's rules, plus one for egress hosts. A response from a host is untrusted unless the person declares that host as trusted. Egress to a declared host is still a high-risk grant. Supersedes ADR-009. | Phase 3 |
+| 024 | Codex on Workcell v2 | Proposed: Codex runs on an OpenAI API key from Workcell's signed Codex layer, which needs a pin newer than `v2.0.0`. A ChatGPT sign-in waits until Workcell supports one. | Phase 3 |
 
 ## Risks
 

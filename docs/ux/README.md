@@ -38,7 +38,7 @@ Every mockup uses this data, so the CLI, Signal, and web views of one moment agr
 | --- | --- |
 | Workcell | v2.0.0, built from source (ADR-020) |
 | Repos the person declares as their own | `~/src/payments` and `~/src/ledger-schema`. Grapple's host-owned copies are named `payments` and `ledger-schema`. |
-| Hosts the person declares as trusted | `sandbox.paylink.test:443` (ADR-023, proposed) |
+| Hosts the person declares as trusted | `sandbox.paylink.test:443` (ADR-023) |
 | Accounts | `claude-main` (harness `claude`, API key, concurrency cap 2) and `codex-main` (harness `codex`, API key, concurrency cap 1) |
 | Signal bot number | +1 555 0100 |
 | Approver's Signal number | +1 555 0142, primary device pinned at setup on 2026-12-20 |
@@ -97,7 +97,7 @@ Final usage, all harness-reported:
 | Time | Event |
 | --- | --- |
 | 13:02 | Starts in `run_j2k7v4`. Signal start notice with code `ZP3NVC`. |
-| 13:40 | `claude-main` reports a usage limit that resets at 14:05. Grapple stops the run, holds every new turn on `claude-main`, and moves `node_b6q2zs` to `waiting` on the account hold. Signal sends a usage-limit notice. |
+| 13:40 | `claude-main` reports a usage limit that resets at 14:05. Grapple stops the run, holds every new run on `claude-main`, and moves `node_b6q2zs` to `waiting` on the account hold. Signal sends a usage-limit notice. |
 | 14:05 | The hold lifts. `node_b6q2zs` resumes from a handoff with a digest in `run_m3t8w2`, because it wrote no checkpoint. |
 | 14:22 | The Mac restarts while `run_m3t8w2` runs. After the restart, `node_b6q2zs` is `interrupted`. |
 | 14:30 | `grapple retry node_b6q2zs` starts `run_p4x6z9`. |
@@ -145,8 +145,8 @@ Writing the mockups turned up these questions before any test ran. Each one need
 
 | ID | Question | Raised in | Recommendation |
 | --- | --- | --- | --- |
-| D1 | What counts as a turn? ADR-021 ends a turn at each result event, one per prompt, but budgets and the canned data count model turns, which Grapple can't stop one at a time inside a session. | CLI C1 | Count model turns, as the harness reports them. Pass the remaining cap to a harness that takes a turn limit, and stop the run at the first reported turn past the cap otherwise, recording the overshoot. Reword FR-GR-9 to match. |
-| D2 | Is a response from an approved egress host an untrusted source? ADR-009 doesn't say. | CLI C3 | Answered in [ADR-023](../adr/023-trust-labels-and-declared-hosts.md), proposed. It is untrusted unless the person declares the host as trusted. The canned data declares `sandbox.paylink.test:443`, so `gate_m6t2xh` stays a high-risk gate the person can approve. |
+| D1 | What counts as a turn? ADR-021 ends a turn at each result event, one per prompt, but budgets and the canned data count model turns, which Grapple can't stop one at a time inside a session. | CLI C1 | Resolved on 2026-12-22. FR-GR-9 counts model turns as the harness reports them, and FR-AC-2 holds runs. A turn end in ADR-013 and ADR-021 still means the end of a prompt. |
+| D2 | Is a response from an approved egress host an untrusted source? ADR-009 doesn't say. | CLI C3 | Answered in [ADR-023](../adr/023-trust-labels-and-declared-hosts.md), accepted on 2026-12-22. It is untrusted unless the person declares the host as trusted. The canned data declares `sandbox.paylink.test:443`, so `gate_m6t2xh` stays a high-risk gate the person can approve. |
 | D3 | Notices per run or per goal? FR-RN-6 says runs, and goal 1 alone has 7 runs. | Signal C1, CLI C7 | Resolved on 2026-12-22. FR-RN-6 now sends start and end notices per goal, and failure and usage-limit notices for any run in it. |
 | D4 | What do `kill` and `import` take? FR-CLI-4, FR-CLI-8, and FR-EX-8 name runs, and the mockups take goals, nodes, and runs, with refs per node. | Signal C7, CLI C2 | Resolved on 2026-12-22. FR-CLI-4 and FR-CLI-8 take a goal, node, or run, and FR-EX-8 names a ref namespace per goal. |
 | D5 | Six commands appear in no requirement: `retry`, `signal`, `key`, `accounts`, `hosts`, and `narrow`. | CLI C5 | List them in the CLI requirements after the tests confirm them. |
@@ -155,7 +155,7 @@ Writing the mockups turned up these questions before any test ran. Each one need
 | D8 | Does `request_capability` carry a reason? No document gives it one, and every mockup shows one. | Signal C4 | Resolved on 2026-12-22. FR-MCP-1 and FR-GT-1 require a reason, shown as agent text. |
 | D9 | Should cleaning cover quote characters? Without it, agent text can close Grapple's quotes. | Signal C5 | Resolved on 2026-12-22. FR-GC-5 replaces double quotes in agent text with single quotes. |
 | D10 | How does setup check the approver's registration lock? The bot can't see it. | Signal C2 | Resolved on 2026-12-22. FR-GC-4 has setup ask the person to confirm the lock. |
-| D11 | How does Codex run in Phase 3? ADR-021 leaves it open. | CLI C9 | The mockups assume a pinned Codex CLI in the tools cache, an API key, and handoff resume. Settle it in ADR-021's successor before Phase 3a. |
+| D11 | How does Codex run in Phase 3? ADR-021 leaves it open. | CLI C9 | [ADR-024](../adr/024-codex-on-workcell-v2.md), proposed, runs it on an API key from Workcell's own Codex layer, after a pin move. The mockups show the Codex CLI in the tools cache and change if it is accepted. |
 | D12 | How does the person read a host-owned repo after an import? | CLI open question 11 | Decide in Phase 3a, e.g. a `grapple export` that writes a bundle the person fetches. |
 | D13 | How does the daemon check administrator authentication? | [API coverage](api-coverage.md#gaps) G1 | Pick a mechanism in a Phase 3a ADR, e.g. a root helper the daemon can identify by its user ID. |
 | D14 | Is a child's task agent text? | CLI open question 16 | Resolved. Every client labels it as agent text, since the parent's agent wrote it. |
