@@ -1,10 +1,10 @@
 # 05. A low-risk gate, seen and narrowed at the host
 
 - Flow: F5 Low-risk gate
-- Requirements: FR-GT-1, FR-GT-2, FR-GT-3, FR-GC-3, FR-CLI-3, FR-CLI-7, ADR-009, ADR-022
+- Requirements: FR-GT-1, FR-GT-2, FR-GT-3, FR-GC-3, FR-CLI-3, FR-CLI-7, ADR-023, ADR-022
 - Phone side: [../signal/03-low-risk-gate.md](../signal/03-low-risk-gate.md)
 
-At 09:33 `node_p7xk3r` requests `repo.read` on `ledger-schema` and waits. A read of a repo the person declared as their own is low risk, so Signal can approve it (ADR-009). In the main flow the person approves from the phone at 09:36. Two alternate paths follow. In one the person approves a narrower grant at the Mac. In the other, the Signal mockup's variant, the person narrows the node's scope while the gate is open.
+At 09:33 `node_p7xk3r` requests `repo.read` on `ledger-schema` and waits. A read of a repo the person declared as their own is low risk, so Signal can approve it (ADR-023). In the main flow the person approves from the phone at 09:36. Two alternate paths follow. In one the person approves a narrower grant at the Mac. In the other, the Signal mockup's variant, the person narrows the node's scope while the gate is open.
 
 ## 1. See the gate at the Mac, 09:34
 

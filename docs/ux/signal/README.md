@@ -2,7 +2,7 @@
 
 - Status: Draft, for the Phase 2 tests
 - Updated: 2026-12-20
-- Related: [UX conventions and canned data](../README.md), [plan Phase 2](../../plan.md#phase-2-ux-mockup-and-testing), [ADR-015](../../adr/015-phone-gate-channel.md), [ADR-009](../../adr/009-trust-labels-and-trifecta.md), [ADR-022](../../adr/022-wait-resume-durable-execution-workcell-v2.md), [threat model](../../threat-model.md), FR-RN-6, FR-GT-1, FR-GT-2, FR-GT-6, FR-GT-7, FR-GC-1, FR-GC-3 to FR-GC-6, FR-AC-2, SR-1, SR-8
+- Related: [UX conventions and canned data](../README.md), [plan Phase 2](../../plan.md#phase-2-ux-mockup-and-testing), [ADR-015](../../adr/015-phone-gate-channel.md), [ADR-023](../../adr/023-trust-labels-and-declared-hosts.md), [ADR-022](../../adr/022-wait-resume-durable-execution-workcell-v2.md), [threat model](../../threat-model.md), FR-RN-6, FR-GT-1, FR-GT-2, FR-GT-6, FR-GT-7, FR-GC-1, FR-GC-3 to FR-GC-6, FR-AC-2, SR-1, SR-8
 
 Grapple's daemon sends these messages from the bot number +1 555 0100 to one approver, +1 555 0142. It accepts a decision or a command only as a quote-reply to its own message, carrying that message's code, from the approver's primary device, under the identity key pinned at setup. The host CLI keeps working when Signal doesn't, and only the host approves a high-risk grant in local mode.
 
@@ -45,7 +45,7 @@ agent wrote:
 - **Field lines.** One `Label: value` per line, from a fixed set. The mockups use `Grant`, `Risk`, `To`, `Until`, `Gate`, `Node`, `Goal`, `Repo`, `Root node`, `Run`, `Account`, `Deadline`, `Budget`, `Expires`, `Resets`, `Nodes`, `Started`, `Ended`, `Cost`, `Approved`, `Pending gates`, `Live goals`, `Dropped while off`, and `Dropped while paused`. Grapple renders each value from its own records, never from agent text, and never cuts one.
 - **The grant line.** On a gate message, `Grant:` is always line 2, right under the kind line, so the lock-screen preview shows it and a fake grant line lower down can't come first.
 - **Who gets the grant, and for how long.** Under the grant and risk lines, `To:` names the requesting node and its future children, and `Until:` says the grant lasts until that node ends (FR-GT-3), e.g. `To: node_p7xk3r and its future children` and `Until: node_p7xk3r ends`. The CLI shows the same as `Goes to` and the web client as `Gives it to` and `Ends`. Every gate message and every resolution note carries `Grant:`, `To:`, and `Until:`, so the thread shows what was granted. On a denial or expiry note, the three lines describe the grant that was refused.
-- **The goal title.** The person's own text from `grapple run`, shown in double quotes under the `Goal:` line. ADR-009 treats it as trusted, so it is not in an agent block.
+- **The goal title.** The person's own text from `grapple run`, shown in double quotes under the `Goal:` line. ADR-023 treats it as trusted, so it is not in an agent block.
 - **Usage.** Usage comes from the harnesses, so the end notice labels it `Usage, as the harnesses reported it:` (FR-OB-2).
 - **Reply block.** Only on a message that takes a reply. It says `Quote-reply with one of:` or `To stop the whole goal, quote-reply:`, then the exact replies, one per line, each with the code.
 - **The code.** It appears only inside the reply lines of the one message that accepts it. Grapple never repeats a code in a later message, an answer, or the CLI, so the person copies a code only from the message it belongs to. The event log stores only the code's hash (ADR-003).

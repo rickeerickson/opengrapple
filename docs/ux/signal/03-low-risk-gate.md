@@ -1,10 +1,10 @@
 # 03. Low-risk gate
 
 - Flow: F5 Low-risk gate
-- Requirements: FR-GT-1, FR-GT-2, FR-GT-6, FR-GC-3, FR-GC-4, FR-GC-5, ADR-009, ADR-022
+- Requirements: FR-GT-1, FR-GT-2, FR-GT-6, FR-GC-3, FR-GC-4, FR-GC-5, ADR-023, ADR-022
 - Data: `gate_k3r8vb` on `node_p7xk3r`, goal 1, code `HX7PQD`
 
-Read access to another repo the person declared as their own is low-risk (ADR-009), so Signal can approve it.
+Read access to another repo the person declared as their own is low-risk (ADR-023), so Signal can approve it.
 
 ## 1. The gate
 

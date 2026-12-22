@@ -11,7 +11,7 @@ The person walks through every flow in the [flow list](../README.md#flows), in b
 - Pick 3 to 5 tasks from your own agent work in the last month, where at least one used both Claude Code and Codex. Write each down in one line. Reuse them across flows, so the notes compare like with like.
 - Open the web prototype on the phone and on a desktop browser. See [web/README.md](../web/README.md) for how to open it.
 - For the Signal mockups, paste each bot message into Signal's "Note to Self" on the phone, so it shows at real size and wraps as it would.
-- Read the [design questions from drafting](../README.md#design-questions-from-drafting). Accept or change [ADR-023](../../adr/023-trust-labels-and-declared-hosts.md) before you test F6, since it decides whether the canned high-risk gate is allowed at all (D2). The tests can settle D6 and the questions each mockup index lists.
+- Read the [design questions from drafting](../README.md#design-questions-from-drafting). Read [ADR-023](../../adr/023-trust-labels-and-declared-hosts.md) before you test F6, since it decides which hosts a node can ask for (D2). The tests can settle D6 and the questions each mockup index lists.
 
 ## How to run a flow
 

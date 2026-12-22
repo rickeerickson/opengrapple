@@ -101,7 +101,7 @@ Account: claude-main
 Resets: 14:05, as reported
 
 Grapple stopped run_j2k7v4 and holds
-every new turn on claude-main until
+every new run on claude-main until
 14:05. node_b6q2zs waits, then
 resumes on its own.
 

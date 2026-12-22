@@ -1,7 +1,7 @@
 # 06. A high-risk gate, approved or denied at the host with Touch ID
 
 - Flow: F6 High-risk gate
-- Requirements: FR-GT-7, FR-CLI-3, FR-CLI-7, SR-1, FR-RN-3, FR-RN-5, FR-GC-3, ADR-009, ADR-023, TM-16
+- Requirements: FR-GT-7, FR-CLI-3, FR-CLI-7, SR-1, FR-RN-3, FR-RN-5, FR-GC-3, ADR-023, TM-16
 - Phone side: [../signal/04-high-risk-gate.md](../signal/04-high-risk-gate.md)
 
 At 10:07 `node_v5bn6e` requests egress to `sandbox.paylink.test:443` and waits. Egress beyond the default scope is high risk, so in local mode only this Mac approves it, with a Touch ID signature (FR-GT-7). The person declared this host as trusted at setup. Without that, Grapple would refuse the request outright (ADR-023, see [10-errors.md](10-errors.md#15-an-undeclared-host-refused-even-with-touch-id-1631)). Signal shows the gate and accepts only `deny`. The person approves at 10:21. A separate session shows the deny path instead.
