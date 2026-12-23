@@ -1,6 +1,6 @@
 # ADR-021: Claude Code integration on Workcell v2
 
-- Status: Accepted by the maintainer on 2026-12-14
+- Status: Accepted by the maintainer on 2026-12-14. ADR-024 answered its Codex question on 2026-12-23.
 - Date: 2026-12-14
 - Needed by: Phase 3
 - Supersedes: ADR-007, once accepted
@@ -18,7 +18,7 @@ The v2 fit answers settle most of how Claude Code runs now ([workcell-fit.md](..
 - The guest runs commands as root, and Claude Code refuses its no-prompt modes as root.
 - v2 documents API keys only. A static OAuth binding reached Anthropic with a dummy token swapped in.
 
-On 2026-12-14 the maintainer chose to relay MCP over the run's stdin and stdout, option B1 in the fit answers, which needs no Workcell change. The maintainer named an upstream host service, option B2, as the preferred later path. This ADR covers Claude Code. How Codex runs is an open question below. A citation in the form `path:line` is in Workcell's tree at `5a0008ef`.
+On 2026-12-14 the maintainer chose to relay MCP over the run's stdin and stdout, option B1 in the fit answers, which needs no Workcell change. The maintainer named an upstream host service, option B2, as the preferred later path. This ADR covers Claude Code. ADR-024 covers how Codex runs. A citation in the form `path:line` is in Workcell's tree at `5a0008ef`.
 
 ## Decision
 
@@ -115,7 +115,7 @@ These go in with this proposal.
 
 - **The real-token check.** It needs the maintainer's login, and it settles whether Claude runs on the subscription in Phase 3.
 - **Remote Control.** It waits until v2 supports a subscription sign-in.
-- **Codex in Phase 3.** Workcell has no Codex release, and a ChatGPT login needs a sign-in flow v2 hasn't tested against a real provider ([workcell-fit.md](../workcell-fit.md#other-findings)). One option is an OpenAI API key, with the Codex binary in the tools cache at a pinned version and checksum. The other is to wait until Workcell pins a Codex release and supports a ChatGPT sign-in. The maintainer decides before Phase 3a's Codex demo.
+- **Codex in Phase 3.** Answered by [ADR-024](024-codex-on-workcell-v2.md). Codex runs on an OpenAI API key from Workcell's own layer, after a pin move.
 - **Other hosts.** Whether Claude Code in `-p` mode needs a host beyond `api.anthropic.com`. Phase 3a reads denials in `workcell log`, and adds a host only through the run's scope.
 - **B2 upstream.** When Grapple proposes it. The maintainer decides.
 - **The frame format.** Its details and size limits. Phase 3b sets them.

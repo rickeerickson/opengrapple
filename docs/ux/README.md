@@ -36,7 +36,7 @@ Every mockup uses this data, so the CLI, Signal, and web views of one moment agr
 
 | Item | Value |
 | --- | --- |
-| Workcell | v2.0.0, built from source (ADR-020) |
+| Workcell | Commit `b5ba9e60`, built from source (ADR-020, ADR-024) |
 | Repos the person declares as their own | `~/src/payments` and `~/src/ledger-schema`. Grapple's host-owned copies are named `payments` and `ledger-schema`. |
 | Hosts the person declares as trusted | `sandbox.paylink.test:443` (ADR-023) |
 | Accounts | `claude-main` (harness `claude`, API key, concurrency cap 2) and `codex-main` (harness `codex`, API key, concurrency cap 1) |
@@ -155,7 +155,7 @@ Writing the mockups turned up these questions before any test ran. Each one need
 | D8 | Does `request_capability` carry a reason? No document gives it one, and every mockup shows one. | Signal C4 | Resolved on 2026-12-22. FR-MCP-1 and FR-GT-1 require a reason, shown as agent text. |
 | D9 | Should cleaning cover quote characters? Without it, agent text can close Grapple's quotes. | Signal C5 | Resolved on 2026-12-22. FR-GC-5 replaces double quotes in agent text with single quotes. |
 | D10 | How does setup check the approver's registration lock? The bot can't see it. | Signal C2 | Resolved on 2026-12-22. FR-GC-4 has setup ask the person to confirm the lock. |
-| D11 | How does Codex run in Phase 3? ADR-021 leaves it open. | CLI C9 | [ADR-024](../adr/024-codex-on-workcell-v2.md), proposed, runs it on an API key from Workcell's own Codex layer, after a pin move. The mockups show the Codex CLI in the tools cache and change if it is accepted. |
+| D11 | How does Codex run in Phase 3? ADR-021 left it open. | CLI C9 | Resolved on 2026-12-23. [ADR-024](../adr/024-codex-on-workcell-v2.md) runs it on an API key from Workcell's own Codex layer, after a pin move. |
 | D12 | How does the person read a host-owned repo after an import? | CLI open question 11 | Decide in Phase 3a, e.g. a `grapple export` that writes a bundle the person fetches. |
 | D13 | How does the daemon check administrator authentication? | [API coverage](api-coverage.md#gaps) G1 | Pick a mechanism in a Phase 3a ADR, e.g. a root helper the daemon can identify by its user ID. |
 | D14 | Is a child's task agent text? | CLI open question 16 | Resolved. Every client labels it as agent text, since the parent's agent wrote it. |

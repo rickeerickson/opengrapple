@@ -188,9 +188,9 @@ For the finished product:
 
 ## Proof of concept
 
-The proof of concept is plan Phase 3, local mode. Phases 1 and 2 design it and test its experience first. It runs for one person on an Apple Silicon Mac. It costs nothing beyond the person's existing Claude and ChatGPT subscriptions and a phone number for the Signal bot.
+The proof of concept is plan Phase 3, local mode. Phases 1 and 2 design it and test its experience first. It runs for one person on an Apple Silicon Mac. It costs a phone number for the Signal bot, OpenAI API usage for Codex (ADR-024), and Anthropic API usage unless Claude Code can run on the person's subscription (ADR-021).
 
-- **Runtimes.** The `claude` CLI on an API key, or on the person's subscription if the real-token check passes, with one credential per sandbox (ADR-021). ADR-024 proposes Codex on an API key. A direct-API adapter can replace a CLI adapter later behind the same runtime interface.
+- **Runtimes.** The `claude` CLI on an API key, or on the person's subscription if the real-token check passes, with one credential per sandbox (ADR-021). Codex runs on an API key (ADR-024). A direct-API adapter can replace a CLI adapter later behind the same runtime interface.
 - **Sandbox.** Workcell v2, with a microVM per run (ADR-020).
 - **Phone.** Signal for notices, stops, and low-risk approvals. Remote Control for Claude Code prompts waits until Workcell supports a subscription sign-in. High-risk grants go to the host CLI with Touch ID. signal-cli connects out, so the Mac needs no public address.
 - **Waiting.** A CLI run ends when its turn ends. A node that waits ends its turn, Grapple stops its sandbox, and Grapple resumes the node in a new sandbox once every blocker resolves, from its own transcript where the sandbox carries one and from a handoff otherwise (ADR-017).

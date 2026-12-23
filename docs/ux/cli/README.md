@@ -96,7 +96,7 @@ The canned data in [../README.md](../README.md#canned-data) is used as given. Th
 | Event IDs and `seq` | `event_` plus six characters. Goal 1 starts at seq 188. | JSON |
 | Setup times | `grapple setup` 17:20 to 17:58 on 2026-12-20. Signal times follow the Signal mockups. | 01 |
 | Paths and names | `/Library/Grapple/` for the daemon's files, socket `/Library/Grapple/run/grapple.sock`, group `_grappleapi`, launchd job `org.opengrapple.serve` | 01, 03, 10 |
-| Harness version | Claude Code 2.1.318, the version in ADR-021's fit check | 02, 04 |
+| Harness versions | Claude Code 2.1.318, the version in ADR-021's fit check, and Codex 0.179.0, the version in ADR-024's check | 01, 02, 04 |
 | Branches | `grapple/<goal suffix>/<node>` in each run's clone | 02 |
 | Gate expiry | 60 minutes, as the Signal mockups set it | 05, 06, 10 |
 | Scope versions | Each node starts at v1. Each grant or narrowing adds one. | 04, 05, 06, 10 |
@@ -152,4 +152,4 @@ The transcripts follow the requirements where these disagree, except where noted
 - **C6. The ID alphabet.** Resolved on 2026-12-20. The canned data now names Crockford's base32 alphabet, and `node_j8f4hu` became `node_j8f4hv`.
 - **C7. Notices per goal.** Resolved on 2026-12-22 in the requirements. FR-RN-6 speaks of runs. The canned data sends one start notice per goal, and the transcripts follow it, as the Signal mockups do (their C1).
 - **C8. "Asks again".** ADR-022 asks again after any stale decision. The CLI asks again only after a scope change, and refuses a decision on a closed or expired gate outright, as the Signal mockups do (their C3).
-- **C9. Codex in Phase 3.** ADR-024, proposed on 2026-12-22, answers this with Workcell\'s own Codex layer in place of the copy in `grapple-tools`. ADR-021 leaves open how Codex runs. The canned `codex-main` account is an API key, so setup puts a pinned Codex CLI in `grapple-tools`, ADR-021's first option. The Codex adapter declares no session resume, so `node_p7xk3r` resumes from a handoff.
+- **C9. Codex in Phase 3.** Resolved on 2026-12-23 by ADR-024. ADR-021 left open how Codex runs. Setup installs Codex as a Workcell layer beside Claude Code, and `codex-main` is an API key. The Codex adapter declares no session resume, so `node_p7xk3r` resumes from a handoff.

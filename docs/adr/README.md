@@ -36,4 +36,4 @@ Each ADR records one decision, the options it beat, and what follows from it. Th
 | [021](021-claude-code-integration-workcell-v2.md) | Claude Code integration on Workcell v2 | Accepted |
 | [022](022-wait-resume-durable-execution-workcell-v2.md) | Wait, resume, and durable execution on Workcell v2 | Accepted |
 | [023](023-trust-labels-and-declared-hosts.md) | Trust labels, the trifecta rule, and declared hosts | Accepted |
-| [024](024-codex-on-workcell-v2.md) | Codex on Workcell v2 | Proposed |
+| [024](024-codex-on-workcell-v2.md) | Codex on Workcell v2 | Accepted |

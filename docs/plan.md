@@ -1,7 +1,7 @@
 # Grapple project plan
 
 - Status: Draft
-- Updated: 2026-12-22
+- Updated: 2026-12-23
 - Related: [vision.md](vision.md), [requirements.md](requirements.md), [architecture.md](architecture.md)
 
 ## Approach
@@ -30,8 +30,8 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
 | Piece | Choice | Cost |
 | --- | --- | --- |
 | Host | The maintainer's Apple Silicon Mac | Already owned |
-| Sandbox | Workcell v2 at `v2.0.0`, built from source, with a microVM per run (ADR-020) | Free, Apache-2.0 |
-| Models | The `claude` CLI on an API key, or on the maintainer's subscription if the real-token check passes, with one credential per sandbox as a Workcell placeholder (ADR-021). ADR-024 proposes Codex on an API key. | Existing subscriptions, or API usage billed per token |
+| Sandbox | Workcell v2 at `v2.0.0`, built from source, with a microVM per run (ADR-020). Phase 3a moves the pin to a commit that has Codex (ADR-024). | Free, Apache-2.0 |
+| Models | The `claude` CLI on an API key, or on the maintainer's subscription if the real-token check passes, with one credential per sandbox as a Workcell placeholder (ADR-021). Codex runs on an API key (ADR-024). | API usage billed per token, or the existing Claude subscription for Claude Code |
 | Phone | Signal through signal-cli with its own phone number. Remote Control waits until Workcell supports a subscription sign-in (ADR-021). | One phone number |
 | Phone to backend | None. signal-cli connects out. | None |
 
@@ -45,7 +45,7 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - A GitHub Actions workflow that runs the gate with pinned tool versions.
   - An ADR template and index under `docs/adr/`.
   - [architecture.md](architecture.md), with Mermaid diagrams for the parts and trust boundaries in local mode and in server mode, the node lifecycle, wait and resume, and the order of these phases.
-  - Every ADR needed by Phase 3 was accepted on Workcell v1. That's 001 to 005, 007 to 009, 013, 015 to 017, and 019. Workcell's maintainer replaced v1 with v2 on 2026-12-12, and ADR-020 to ADR-022, accepted on 2026-12-14, move Grapple to it.
+  - Every ADR needed by Phase 3 was accepted on Workcell v1. That's 001 to 005, 007 to 009, 013, 015 to 017, and 019. Workcell's maintainer replaced v1 with v2 on 2026-12-12, and ADR-020 to ADR-022, accepted on 2026-12-14, move Grapple to it. ADR-023, on declared hosts, and ADR-024, on Codex, were accepted on 2026-12-22 and 2026-12-23.
   - [workcell-fit.md](workcell-fit.md), answering each fit question against Workcell v2, with live runs on the Mac.
   - [threat-model.md](threat-model.md), the local-mode STRIDE model with the Signal setup checklist, in draft, with no open Critical or High finding.
   - A Codex review on 2026-12-20 of the Workcell v2 changes, i.e. ADR-020 to ADR-022 and their edits to the other docs, which found no defects. The review ran after those changes merged.
@@ -135,7 +135,8 @@ The plan has no dates. One maintainer builds Grapple, so phases are ordered by d
   - `grapple run --agent claude|codex`, one harness session in its own Workcell microVM, on a clone of a host-owned repo, with one credential and the default scope. Runs at once each get their own VM and allowlist (ADR-020). Grapple checks Workcell's planned scope with `workcell explain` before launch, refuses the run on any mismatch, and holds the task prompt until the live session's audit log verifies (FR-RN-5). Phone prompts through Remote Control wait until Workcell supports a subscription sign-in (ADR-021). Once they work, a run uses Remote Control on its one session, not server mode, so no other session starts in the sandbox.
   - The daemon, `grapple serve`, under a separate macOS user, with the gate service and signal-cli, and with Workcell if fit question 8 allows. If the daemon's user runs Workcell, it also owns the host-owned repos and takes the person's work in as a git bundle, never running git in a repo the person's account owns.
   - The local API between the CLI and the daemon, per ADR-019.
-  - Setup that builds the pinned Workcell, fetches its kernel and root image by digest, installs the harness layer, and fills the read-only tools cache (ADR-020).
+  - The Workcell pin moved to a commit that has Codex, with the live fit checks repeated on it (ADR-024).
+  - Setup that builds the pinned Workcell, fetches its kernel and root image by digest, installs the Claude Code and Codex layers, and fills the read-only tools cache (ADR-020).
   - A per-run event log, per ADR-003.
   - `grapple import`, from a git bundle into a host-owned repo, with flagged files listed.
   - `grapple status`, `logs`, and `kill`.
@@ -264,7 +265,7 @@ These P3 items have no phase yet. Each one needs a phase that shows the need.
 | 021 | Claude Code integration on Workcell v2 | Decided: each run is one `workcell run` with Claude Code headless, the prompt on stdin, and web tools excluded. Grapple checks `workcell explain` before launch and `workcell verify` during and after. Nodes reach Grapple's MCP server over a stdio relay on the run's stdin and stdout. Supersedes ADR-007. | Phase 3 |
 | 022 | Wait, resume, and durable execution on Workcell v2 | Decided: ADR-017's design on Workcell v2. Native resume pulls the transcript and restages only it, a node's work carries to its next session as its bundle, a node is stopped when its `workcell run` process exits, and crash fencing uses `workcell ls` and `workcell rm`. Supersedes ADR-017. | Phase 3 |
 | 023 | Trust labels, the trifecta rule, and declared hosts | Decided: ADR-009's rules, plus one for egress hosts. A response from a host is untrusted unless the person declares that host as trusted. Egress to a declared host is still a high-risk grant. Supersedes ADR-009. | Phase 3 |
-| 024 | Codex on Workcell v2 | Proposed: Codex runs on an OpenAI API key from Workcell's signed Codex layer, which needs a pin newer than `v2.0.0`. A ChatGPT sign-in waits until Workcell supports one. | Phase 3 |
+| 024 | Codex on Workcell v2 | Decided: Codex runs on an OpenAI API key from Workcell's signed Codex layer, which needs a pin newer than `v2.0.0`. A ChatGPT sign-in waits until Workcell supports one. | Phase 3 |
 
 ## Risks
 

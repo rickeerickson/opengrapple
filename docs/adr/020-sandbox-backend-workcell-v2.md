@@ -1,6 +1,6 @@
 # ADR-020: Sandbox backend on Workcell v2
 
-- Status: Accepted by the maintainer on 2026-12-14
+- Status: Accepted by the maintainer on 2026-12-14. ADR-024 updated its Codex note on 2026-12-23.
 - Date: 2026-12-14
 - Needed by: Phase 3
 - Supersedes: ADR-005, once accepted
@@ -42,7 +42,7 @@ This ADR covers the sandbox: how Grapple installs and calls Workcell, what each 
 - Claude Code arrives as a read-only layer. Workcell installs a layer only from a signed channel manifest, checked by SHA-256 (I14, `docs/providers.md:60-66`).
   - After setup installs the layer, every config Grapple writes sets the `[update]` channel to `"hold"`, so a session start fetches and applies nothing new (`cmd/workcell/update.go:96-125,247-251`).
   - The maintainer moves the pin or a layer as a reviewed change. Each run records the harness version from its first event (SR-7).
-- Codex has no release in `pins/` (`pins/codex.json:27`). ADR-021 covers when it runs.
+- Codex has no release in `pins/` at this commit (`pins/codex.json:27`). ADR-024 moves the pin in Phase 3a to a commit that has one.
 
 ### What the guest gets
 
