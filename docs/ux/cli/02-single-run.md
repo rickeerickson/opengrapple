@@ -245,7 +245,7 @@ TIME      SOURCE    NODE         EVENT               DETAIL
 11:20:07  grapple   node_j8f4hv  node.running        run_k7s3d5 on mac. codex-main has 1 of 1 in use.
 11:20:08  grapple   node_j8f4hv  run.checked         workcell verify passed on the live session. Audit log intact.
 11:20:08  grapple   node_j8f4hv  run.prompt_sent     Task prompt sent on stdin.
-11:20:09  reported  node_j8f4hv  harness.init        codex, the build pinned in grapple-tools. Session started.
+11:20:09  reported  node_j8f4hv  harness.init        codex 0.179.0. Session started.
 11:20:09  grapple   node_j8f4hv  signal.sent         Goal started notice to +1 555 0142. Reply code stored as a hash.
 11:41:02  grapple   node_j8f4hv  node.result         Result reported through report_result. Trust label: trusted.
                                                      agent wrote:

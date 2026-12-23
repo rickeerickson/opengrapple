@@ -1,13 +1,13 @@
 # ADR-024: Codex on Workcell v2
 
-- Status: Proposed
+- Status: Accepted by the maintainer on 2026-12-23
 - Date: 2026-12-22
 - Needed by: Phase 3
 - Related: FR-RN-1, FR-RN-2, FR-HA-5, FR-CR-2, SR-7, SR-9, ADR-013, ADR-020, ADR-021, ADR-022, [workcell-fit.md](../workcell-fit.md#other-findings), [design question D11](../ux/README.md#design-questions-from-drafting)
 
 ## Context
 
-Phase 3a's demo has a Codex run review a Claude run's branch. ADR-021 leaves open how Codex runs, because Workcell `v2.0.0` pins no Codex release and supports no ChatGPT sign-in.
+Phase 3a's demo has a Codex run review a Claude run's branch. ADR-021 left open how Codex runs, because Workcell `v2.0.0` pins no Codex release and supports no ChatGPT sign-in.
 
 Upstream has moved since. A check on 2026-12-22 against `main` at `b5ba9e60` found:
 
@@ -34,8 +34,8 @@ This ADR covers the Codex binary, its credential, and its egress. FR-HA-5 covers
 ## Consequences
 
 - Codex runs bill per token on an API key, apart from any ChatGPT subscription.
-- The CLI mockups show the Codex CLI in `grapple-tools`. They change to a Workcell layer once this is accepted.
-- ADR-021's open question on Codex closes once this is accepted.
+- The CLI mockups show Codex as a Workcell layer, and a Workcell build at `b5ba9e60`.
+- ADR-021's open question on Codex closes.
 - `v2.0.0` to `b5ba9e60` also changes `workcell pull`, which now refuses every version-control directory, not only `.git`. Grapple's bundle is a plain file, so work import doesn't change.
 
 ## Open questions

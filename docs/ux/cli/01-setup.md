@@ -27,7 +27,7 @@ Step 1 of 7. Check this Mac
   Go toolchain and Xcode command line   ok, needed to build Workcell
 
 Step 2 of 7. Build Workcell
-  Workcell v2.0.0 at commit 5a0008ef    built from source with cgo
+  Workcell at commit b5ba9e60           built from source with cgo
   Entitlement                           signed ad hoc with com.apple.security.virtualization
   Kernel                                fetched from the pinned URL, SHA-256 matches
   Root image                            fetched per pins/debian.json, SHA-256 matches
@@ -45,9 +45,9 @@ Step 3 of 7. Create the daemon's user and install it
   launchd job                           org.opengrapple.serve, runs grapple serve as _grapple
   Daemon                                running, socket /Library/Grapple/run/grapple.sock
   Claude Code layer                     2.1.318 from Workcell's signed channel manifest
+  Codex layer                           0.179.0 from Workcell's signed channel manifest
   Update channel                        hold, in every run's config
-  Cache grapple-tools                   filled with git, the launch wrapper, the MCP relay,
-                                        and the pinned Codex CLI (SHA-256 matches)
+  Cache grapple-tools                   filled with git, the launch wrapper, and the MCP relay
 
 Step 4 of 7. Your repos
   Grapple treats only the repos you list here as your own. Runs clone from
